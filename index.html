@@ -309,6 +309,13 @@ body{
 .synccard>.io-msg{margin-top:8px}
 .howto{font-size:12px;color:var(--muted);line-height:1.7;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--indigo);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px}
 .howto b{color:var(--ink);font-weight:700}
+.wxpanel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px}
+.wx-city{font-size:13px;color:var(--ink);margin-top:6px}
+.wx-city b{font-weight:700}
+.wx-foot{font-size:11px;color:var(--faint);line-height:1.5;margin-top:9px}
+.wx-ic{margin-right:5px}
+.wx{font-size:12px;color:var(--muted);margin:3px 0 2px}
+.wx.normal{font-style:italic;opacity:.9}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (min-width:600px){.title-in{font-size:28px}}
@@ -336,6 +343,17 @@ body{
      /server/tripsync.cjs). Leave "" to disable sync. */
   var SYNC_BASE = "https://naviza.us/tripsync";
   var SYNC_KEY = "jtc:sync:v1";
+  var WX_KEY = "jtc:wx:v1";
+  /* Seasonal averages [°C max, °C min, note] by month index (0=Jan) for a few
+     common trip cities — shown for itinerary days beyond the 16-day forecast. */
+  var WX_NORMALS = {
+    tokyo:    { 7:[31,24,"hot & humid"], 8:[27,21,"humid, late typhoon season"], 9:[22,16,"mild, drier"], 10:[17,10,"cool, crisp"] },
+    yokohama: { 7:[30,24,"hot & humid"], 8:[27,21,"humid, late typhoon season"], 9:[22,16,"mild"], 10:[18,11,"cool"] },
+    shimoda:  { 7:[29,24,"warm coast"], 8:[27,22,"warm coast, sea still swimmable"], 9:[24,20,"mild coast"], 10:[20,15,"cooler coast"] },
+    kamakura: { 8:[27,21,"humid"], 9:[22,16,"mild"], 10:[18,11,"cool"] },
+    enoshima: { 8:[27,21,"humid, breezy"], 9:[22,16,"mild, breezy"] },
+    seoul:    { 7:[29,22,"hot, monsoon"], 8:[30,22,"hot, humid"], 9:[26,17,"warm days, cool nights"], 10:[19,9,"crisp autumn"] }
+  };
   var LABELS = {
     saved: "Saved",
     saving: "Saving…",
@@ -981,7 +999,7 @@ body{
         '③ <b>荷造り Packing</b> — pack one bag at a time with a fill bar.<br>' +
         '④ <b>旅程 Itinerary</b> — your day-by-day plan (paste text or import a spreadsheet).</p>'
       : "";
-    var out = syncSection() + howto + tipBlock("luggage") + setupCard();
+    var out = syncSection() + howto + WX.panel() + tipBlock("luggage") + setupCard();
     out += '<ul class="cats">';
     STATE.bags.forEach(function(b){
       var s = stats[b.id] || { n: 0, d: 0 };
@@ -1100,6 +1118,7 @@ body{
           '<span class="cat-count">' + day.entries.length + '</span>' +
           '<button class="del" type="button" data-act="del-day" data-id="' + esc(day.id) + '" aria-label="Remove day" title="Remove day">✕</button>' +
         '</div>' +
+        WX.line(day) +
         '<ul class="items">' +
           (day.entries.length
             ? day.entries.map(function(en){
@@ -1189,6 +1208,7 @@ body{
       '<main class="wrap">' + body + '</main>';
     document.getElementById("root").innerHTML = html;
     applyFocus();
+    if(typeof WX !== "undefined") WX.init();
   }
 
   function applyFocus(){
@@ -1765,6 +1785,121 @@ body{
         var self = this;
         this.pull(true).then(function(){ self.startPoll(); });
       }
+    }
+  };
+
+  // ---- weather (Open-Meteo, no key; cached in its own localStorage key) ----
+  function wmo(c){
+    if(c === 0) return { i: "☀", t: "Clear" };
+    if(c === 1 || c === 2) return { i: "⛅", t: "Partly cloudy" };
+    if(c === 3) return { i: "☁", t: "Overcast" };
+    if(c >= 45 && c <= 48) return { i: "🌫", t: "Fog" };
+    if(c >= 51 && c <= 57) return { i: "🌦", t: "Drizzle" };
+    if(c >= 61 && c <= 67) return { i: "🌧", t: "Rain" };
+    if(c >= 71 && c <= 77) return { i: "🌨", t: "Snow" };
+    if(c >= 80 && c <= 82) return { i: "🌧", t: "Showers" };
+    if(c >= 85 && c <= 86) return { i: "🌨", t: "Snow showers" };
+    if(c >= 95) return { i: "⛈", t: "Thunderstorm" };
+    return { i: "", t: "" };
+  }
+  var WX = {
+    data: { geo: {}, fc: {} }, pending: 0,
+    load: function(){ try { var d = JSON.parse(localStorage.getItem(WX_KEY) || "null"); if(d && d.geo && d.fc) this.data = d; } catch(e){} },
+    save: function(){ try { localStorage.setItem(WX_KEY, JSON.stringify(this.data)); } catch(e){} },
+    can: function(){ return typeof fetch === "function"; },
+    key: function(s){ return String(s || "").trim().toLowerCase().replace(/\s+/g, " "); },
+    cityForDay: function(day){
+      var raw = (day && day.label) ? day.label : "";
+      var first = raw.split(/\s*(?:—|–|→|&|·|\/|\||,|\bto\b)\s*/i)[0].trim();
+      if(!first || /^(fly|arrive|arrival|depart|departure|travel|free|home|day\b|explore)/i.test(first)) return this.key(STATE.dest);
+      return this.key(first);
+    },
+    neededCities: function(){
+      var set = {}, dd = this.key(STATE.dest);
+      if(dd) set[dd] = 1;
+      (STATE.itinerary || []).forEach(function(d){ var c = WX.cityForDay(d); if(c) set[c] = 1; });
+      return Object.keys(set);
+    },
+    init: function(){
+      if(!this.can()) return;
+      if(!this._loaded){ this.load(); this._loaded = true; }
+      var now = Date.now();
+      this.neededCities().forEach(function(c){ WX.ensure(c, now); });
+    },
+    ensure: function(c, now){
+      var self = this, fc = this.data.fc[c];
+      if(fc && fc.err && (now - fc.ts) < 6 * 3600 * 1000) return;
+      if(fc && !fc.err && (now - fc.ts) < 3 * 3600 * 1000) return;
+      var geo = this.data.geo[c];
+      var gp = geo ? Promise.resolve(geo)
+        : fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=" + encodeURIComponent(c))
+            .then(function(r){ return r.json(); })
+            .then(function(j){
+              var g = j && j.results && j.results[0];
+              if(!g) throw new Error("no geo");
+              var o = { lat: g.latitude, lon: g.longitude, name: g.name };
+              self.data.geo[c] = o; return o;
+            });
+      this.pending++;
+      gp.then(function(g){
+        return fetch("https://api.open-meteo.com/v1/forecast?forecast_days=16&timezone=auto&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&latitude=" + g.lat + "&longitude=" + g.lon)
+          .then(function(r){ return r.json(); })
+          .then(function(j){
+            var d = j && j.daily;
+            if(!d || !d.time) throw new Error("no fc");
+            var days = {};
+            d.time.forEach(function(dt, i){
+              days[dt] = {
+                mx: Math.round(d.temperature_2m_max[i]),
+                mn: Math.round(d.temperature_2m_min[i]),
+                pop: d.precipitation_probability_max ? d.precipitation_probability_max[i] : null,
+                code: d.weather_code ? d.weather_code[i] : null
+              };
+            });
+            self.data.fc[c] = { days: days, ts: Date.now() };
+            self.save();
+          });
+      }).then(null, function(){ self.data.fc[c] = { err: true, ts: Date.now() }; self.save(); }).then(function(){
+        self.pending--;
+        if(self.pending <= 0){ self.pending = 0; render(); }
+      });
+    },
+    forDay: function(day){
+      var c = this.cityForDay(day);
+      if(!c || !day || !day.date) return null;
+      var fc = this.data.fc[c];
+      if(fc && !fc.err && fc.days[day.date]){
+        var x = fc.days[day.date], w = wmo(x.code);
+        return { icon: w.i, text: x.mx + "° / " + x.mn + "°" + (x.pop != null ? " · " + x.pop + "% rain" : ""), title: w.t, live: true };
+      }
+      var mo = parseInt(day.date.slice(5, 7), 10) - 1;
+      var n = WX_NORMALS[c] && WX_NORMALS[c][mo];
+      if(n) return { icon: "", text: "~" + n[0] + "° / " + n[1] + "° · " + n[2], title: "Typical for the month", live: false };
+      return null;
+    },
+    line: function(day){
+      var wx = this.forDay(day);
+      if(!wx) return "";
+      return '<div class="wx' + (wx.live ? "" : " normal") + '" title="' + esc(wx.title) + '">' +
+        (wx.icon ? '<span class="wx-ic">' + wx.icon + '</span>' : '') +
+        esc(wx.text) + (wx.live ? "" : " (typical)") + '</div>';
+    },
+    panel: function(){
+      if(!this.can()) return "";
+      var cities = this.neededCities().filter(function(c){ var f = WX.data.fc[c]; return f && !f.err; });
+      if(!cities.length) return "";
+      var today = new Date();
+      var td = today.getFullYear() + "-" + ("0" + (today.getMonth() + 1)).slice(-2) + "-" + ("0" + today.getDate()).slice(-2);
+      var rows = cities.slice(0, 6).map(function(c){
+        var fc = WX.data.fc[c], dates = Object.keys(fc.days).sort();
+        var d = dates.filter(function(x){ return x >= td; })[0] || dates[0];
+        var x = fc.days[d], w = wmo(x.code);
+        var nm = (WX.data.geo[c] && WX.data.geo[c].name) || c.replace(/\b\w/g, function(m){ return m.toUpperCase(); });
+        return '<div class="wx-city"><span class="wx-ic">' + w.i + '</span><b>' + esc(nm) + '</b> ' +
+          x.mx + "° / " + x.mn + "°" + (x.pop != null ? " · " + x.pop + "%" : "") + '</div>';
+      }).join("");
+      return '<div class="wxpanel"><span class="setup-lbl">Weather where you’re going</span>' + rows +
+        '<p class="wx-foot">Live 16-day forecast (Open-Meteo). Itinerary days further out show the seasonal average.</p></div>';
     }
   };
 
