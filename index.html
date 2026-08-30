@@ -1,0 +1,1467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Trip">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121419" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%A7%B3</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<title>Trip Checklist</title>
+<style id="appcss">
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0}
+html{-webkit-text-size-adjust:100%}
+img{max-width:100%;display:block}
+[hidden]{display:none!important}
+
+:root{
+  color-scheme:light;
+  --paper:#f4f5f8;
+  --surface:#ffffff;
+  --ink:#1a1c22;
+  --muted:#6a7180;
+  --faint:#9aa1b0;
+  --line:#e5e7ec;
+  --indigo:#2c4c80;
+  --indigo-strong:#233d66;
+  --indigo-soft:#eef2f8;
+  --on-indigo:#ffffff;
+  --shu:#c8452f;
+  --good:#2f7d52;
+  --radius:14px;
+  --tap:46px;
+  --font-sans:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-serif:"Shippori Mincho","Yu Mincho","Hiragino Mincho ProN",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#121419;
+    --surface:#1b1e26;
+    --ink:#e9eaef;
+    --muted:#949bab;
+    --faint:#6b7280;
+    --line:#2b2f3a;
+    --indigo:#8bb0e2;
+    --indigo-strong:#a9c5ec;
+    --indigo-soft:#222b3a;
+    --on-indigo:#10131a;
+    --shu:#e5715d;
+    --good:#5cba8b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#121419;
+  --surface:#1b1e26;
+  --ink:#e9eaef;
+  --muted:#949bab;
+  --faint:#6b7280;
+  --line:#2b2f3a;
+  --indigo:#8bb0e2;
+  --indigo-strong:#a9c5ec;
+  --indigo-soft:#222b3a;
+  --on-indigo:#10131a;
+  --shu:#e5715d;
+  --good:#5cba8b;
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-sans);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:72px;
+}
+.wrap{width:100%;max-width:560px;margin:0 auto;padding:0 16px}
+
+.top{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--line)}
+.top .wrap{padding-top:15px;padding-bottom:12px}
+.eyebrow{font-family:var(--font-serif);font-weight:600;font-size:11px;letter-spacing:.22em;color:var(--faint);text-transform:uppercase}
+.title-in{
+  display:block;width:100%;margin-top:3px;padding:2px 0;border:0;background:transparent;
+  font-family:var(--font-sans);font-weight:700;font-size:25px;letter-spacing:-.01em;color:var(--ink);
+}
+.title-in::placeholder,.cat-name::placeholder{color:var(--faint)}
+.title-in:focus-visible,.cat-name:focus-visible,.date-in:focus-visible{outline:2px solid var(--indigo);outline-offset:2px;border-radius:5px}
+.trip-meta{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.dest-in{
+  font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line);border-radius:8px;padding:5px 9px;min-width:0;flex:1 1 110px;
+}
+.dest-in::placeholder{color:var(--faint);font-weight:400}
+.date-pair{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}
+.date-arrow{color:var(--faint);font-size:13px}
+.date-in{
+  font:inherit;font-size:13px;color:var(--muted);background:var(--surface);
+  border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-variant-numeric:tabular-nums;
+}
+.dest-in:focus-visible,.date-in:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+.trip-sub{margin-top:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.trip-sub b{font-family:var(--font-serif);font-weight:700;font-size:16px;color:var(--shu);margin-right:2px}
+
+.prog{margin-top:13px}
+.prog-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog-fill{height:100%;background:var(--indigo);border-radius:99px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.prog-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:7px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.status .dot{width:7px;height:7px;border-radius:99px;background:var(--faint);flex:none}
+.status[data-s="saved"] .dot{background:var(--good)}
+.status[data-s="saving"] .dot{background:var(--indigo)}
+.status[data-s="unsaved"] .dot{background:var(--shu)}
+.status.pulse .dot{animation:pulse .9s ease}
+@keyframes pulse{0%{transform:scale(1)}45%{transform:scale(2)}100%{transform:scale(1)}}
+
+.viewtoggle{display:flex;margin-top:12px;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface)}
+.vt{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font:inherit;padding:6px 3px 5px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.vt .ic{width:17px;height:17px;margin-bottom:1px;opacity:.7}
+.vt .ic svg{display:block;width:100%;height:100%}
+.vt .k{font-family:var(--font-serif);font-size:9px;font-weight:600;letter-spacing:.03em;opacity:.7}
+.vt .e{font-size:10.5px;font-weight:600;letter-spacing:-.01em}
+.vt + .vt{border-left:1px solid var(--line)}
+.vt.on{background:var(--indigo);color:var(--on-indigo)}
+.vt.on .ic,.vt.on .k{opacity:1}
+.vt:focus-visible{outline:2px solid var(--indigo);outline-offset:-2px}
+
+.cats{list-style:none;display:flex;flex-direction:column;gap:13px;margin-top:14px}
+.cat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.cat-head{display:flex;align-items:flex-start;gap:10px;padding:13px 12px 11px 14px}
+.cat-titles{flex:1;min-width:0}
+.cat-jp{font-family:var(--font-serif);font-weight:600;font-size:12px;letter-spacing:.06em;color:var(--faint);margin-bottom:1px}
+.cat-name{width:100%;border:0;background:transparent;font-family:var(--font-sans);font-weight:700;font-size:16px;color:var(--ink);padding:1px 0}
+.cat-namestatic{display:block;font-weight:700;font-size:16px;color:var(--ink);padding:1px 0}
+.cat-count{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:4px}
+.del{
+  flex:none;width:30px;height:30px;display:grid;place-items:center;padding:0;
+  border:0;border-radius:8px;background:transparent;color:var(--faint);
+  font-size:13px;line-height:1;cursor:pointer;transition:color .12s,background .12s;
+}
+.del:hover,.del:focus-visible{color:var(--shu);background:var(--indigo-soft);outline:none}
+
+.bagready{flex:none;align-self:center}
+.bagready input{position:absolute;width:1px;height:1px;opacity:0;margin:0}
+.bagnote-in{width:100%;border:0;background:transparent;font:inherit;font-size:12px;color:var(--muted);padding:2px 0 1px;margin-top:1px}
+.bagnote-in::placeholder{color:var(--faint)}
+.bagrole{
+  margin-top:7px;font:inherit;font-size:11px;font-weight:600;color:var(--muted);
+  background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:4px 7px;
+  -webkit-appearance:none;-moz-appearance:none;appearance:none;
+}
+
+.items{list-style:none}
+.item{
+  display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:6px;
+  padding:5px 10px 6px 14px;border-top:1px solid var(--line);
+}
+.item label{grid-column:1;grid-row:1;display:flex;align-items:center;gap:12px;min-height:36px;cursor:pointer}
+.item .del{grid-column:2;grid-row:1}
+.item input[type=checkbox],.bagready input[type=checkbox]{position:absolute;width:1px;height:1px;opacity:0;margin:0}
+.box{
+  flex:none;position:relative;width:21px;height:21px;border:1.8px solid var(--faint);
+  border-radius:6px;background:var(--surface);transition:background .15s,border-color .15s;
+}
+.item input:checked + .box,.bagready input:checked + .box{background:var(--indigo);border-color:var(--indigo)}
+.item input:checked + .box::after,.bagready input:checked + .box::after{
+  content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;
+  border:solid var(--on-indigo);border-width:0 2.4px 2.4px 0;transform:rotate(43deg);
+}
+.item input:focus-visible + .box,.bagready input:focus-visible + .box{outline:2px solid var(--indigo);outline-offset:2px}
+.item-text{font-size:15px;line-height:1.35;color:var(--ink);word-break:break-word}
+.item-cat{display:block;font-size:11px;color:var(--faint);font-weight:400;margin-top:1px}
+.item.done .item-text{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--faint)}
+.item.done .item-cat{text-decoration:none}
+.bagsel{
+  grid-column:1;grid-row:2;justify-self:start;margin:3px 0 4px 33px;max-width:calc(100% - 40px);
+  font:inherit;font-size:11px;font-weight:600;line-height:1.2;
+  padding:3px 9px;border-radius:99px;cursor:pointer;
+  border:1px solid transparent;background:var(--indigo-soft);color:var(--indigo);
+  -webkit-appearance:none;-moz-appearance:none;appearance:none;
+}
+.bagsel.empty{background:transparent;border:1px dashed var(--line);color:var(--faint);font-weight:500}
+.bagsel:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+.bagsel option{color:var(--ink);background:var(--surface);font-weight:400}
+.emptyhint{padding:11px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--faint)}
+.emptyhint b{color:var(--muted);font-weight:700}
+
+.bagbar{height:4px;background:var(--line);margin:2px 0 0}
+.bagbar-fill{height:100%;background:var(--indigo);transition:width .3s ease}
+.bybag-item{grid-template-columns:1fr auto auto;padding:3px 8px 3px 14px}
+.bybag-item label{grid-column:1;grid-row:1;min-height:34px}
+.bybag-item .movesel{grid-column:2;grid-row:1;align-self:center}
+.bybag-item .del{grid-column:3;grid-row:1}
+.movesel{
+  font:inherit;font-size:11px;font-weight:600;color:var(--faint);
+  background:transparent;border:1px solid var(--line);border-radius:7px;
+  padding:2px 6px;max-width:104px;cursor:pointer;
+  -webkit-appearance:none;-moz-appearance:none;appearance:none;
+}
+.movesel:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+.movesel option{color:var(--ink);background:var(--surface);font-weight:400}
+
+.daydate{margin-top:6px}
+.itin-entry{display:flex;align-items:flex-start;gap:8px;padding:9px 8px 9px 14px;border-top:1px solid var(--line)}
+.itin-main{flex:1;min-width:0}
+.itin-time{font-size:12px;font-weight:700;color:var(--indigo);font-variant-numeric:tabular-nums;margin-bottom:2px}
+.itin-title{font-size:14px;color:var(--ink);line-height:1.35;word-break:break-word}
+.itin-note{font-size:12px;color:var(--faint);line-height:1.4;margin-top:2px;word-break:break-word}
+.itin-entry .del{flex:none}
+
+.additem{display:flex;gap:8px;padding:11px 12px 13px 14px;border-top:1px solid var(--line)}
+.additem input{
+  flex:1;min-width:0;font:inherit;font-size:14px;color:var(--ink);
+  background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:9px 11px;
+}
+.additem input::placeholder{color:var(--faint)}
+.additem input:focus-visible{outline:2px solid var(--indigo);outline-offset:1px;border-color:transparent}
+
+.btn{
+  font:inherit;font-weight:500;font-size:13px;cursor:pointer;
+  border:1px solid var(--line);border-radius:9px;padding:9px 14px;
+  background:var(--surface);color:var(--ink);transition:background .12s,border-color .12s;
+}
+.btn:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.btn-primary{background:var(--indigo);border-color:var(--indigo);color:var(--on-indigo);font-weight:700}
+.btn-primary:hover{background:var(--indigo-strong);border-color:var(--indigo-strong)}
+.btn-ghost{background:transparent}
+.btn-ghost:hover{background:var(--indigo-soft)}
+.btn-add{background:transparent;border-style:dashed;color:var(--indigo);font-weight:700}
+.btn-add:hover{background:var(--indigo-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.empty{margin-top:14px;color:var(--muted);font-size:14px;text-align:center;padding:24px 0}
+.foot{margin-top:20px;color:var(--faint);font-size:12px;line-height:1.6}
+.foot b{color:var(--muted);font-weight:700}
+.foot code,.io-help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;background:var(--indigo-soft);color:var(--indigo);padding:1px 5px;border-radius:5px}
+
+.tips{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.tip{background:var(--indigo-soft);border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.tip-k{font-family:var(--font-serif);font-weight:700;font-size:10px;letter-spacing:.08em;color:var(--indigo);margin-right:5px}
+
+.setup{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:0 14px 14px;margin-top:14px}
+.setup.collapsed{padding-bottom:0}
+.setup-head{
+  display:flex;align-items:center;gap:8px;width:100%;
+  font:inherit;font-weight:700;font-size:14px;color:var(--ink);
+  background:transparent;border:0;padding:12px 0;cursor:pointer;text-align:left;
+}
+.setup.collapsed .setup-head{padding-bottom:12px}
+.setup:not(.collapsed) .setup-head{border-bottom:1px solid var(--line);margin-bottom:4px}
+.setup-jp{font-family:var(--font-serif);font-weight:700;font-size:12px;color:var(--faint);letter-spacing:.08em}
+.setup-title{flex:0 0 auto}
+.setup-meta{flex:1;min-width:0;font-weight:500;font-size:12px;color:var(--muted);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setup-chev{flex:0 0 auto;color:var(--faint);font-size:11px}
+.setup-head:focus-visible{outline:2px solid var(--indigo);outline-offset:2px;border-radius:6px}
+.setup-grid{display:flex;flex-wrap:wrap;gap:10px}
+.fld{display:flex;flex-direction:column;gap:3px;flex:1;min-width:120px}
+.fld span{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--faint);text-transform:uppercase}
+.fld input{font:inherit;font-size:14px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.fld input:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+.setup-note{font-size:12px;color:var(--muted);margin-top:8px}
+.setup-sec{margin-top:14px}
+.setup-lbl{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--faint);text-transform:uppercase;margin-bottom:3px}
+.setup-hint{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 8px}
+.setup-hint b{color:var(--ink);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font:inherit;font-size:12px;font-weight:600;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 11px;cursor:pointer}
+.chip.on{background:var(--indigo);border-color:var(--indigo);color:var(--on-indigo)}
+.chip-k{font-family:var(--font-serif);font-weight:700;margin-right:2px}
+.chip:focus-visible,.pack-btn:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.pack-btn{font-size:12px;padding:6px 11px}
+.pack-btn.suggested{border-color:var(--indigo);color:var(--indigo);box-shadow:0 0 0 2px var(--indigo-soft)}
+.pack-btn.on{background:var(--indigo-soft);border-color:var(--indigo);color:var(--indigo);box-shadow:none}
+.setup-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.newtrip{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.newtrip .setup-hint{margin-bottom:10px}
+
+.io-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-top:12px}
+.io-help{font-size:12px;color:var(--muted);line-height:1.5}
+.io-eg{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.5;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-top:8px;overflow-x:auto;white-space:pre}
+.io-text{width:100%;margin-top:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px;resize:vertical}
+.io-text:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+.io-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.io-msg{font-size:12px;color:var(--muted)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (min-width:600px){.title-in{font-size:28px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<noscript><p style="padding:20px;max-width:560px;margin:0 auto">This checklist needs JavaScript to run.</p></noscript>
+
+<script id="defaults" type="application/json">
+{"categories":[{"id":"cat-doc","jp":"書類・お金","name":"Documents & Money","tasks":false,"items":[{"id":"doc1","text":"Passport — valid 6+ months"},{"id":"doc2","text":"Visa / entry requirements checked"},{"id":"doc3","text":"Flight confirmations (printed + offline)"},{"id":"doc4","text":"Travel insurance policy"},{"id":"doc5","text":"Local currency cash"},{"id":"doc6","text":"Cards that work abroad + notify bank"},{"id":"doc7","text":"Photos of passport, cards, insurance"},{"id":"doc8","text":"Accommodation confirmations"},{"id":"doc9","text":"Rail passes / transit tickets booked"},{"id":"doc10","text":"Rental car booking + International Driving Permit"},{"id":"doc11","text":"Transit card set up in phone wallet"},{"id":"doc12","text":"Emergency contacts + embassy details"}]},{"id":"cat-tech","jp":"電子機器","name":"Tech & Electronics","tasks":false,"items":[{"id":"tec1","text":"Phone + charger"},{"id":"tec2","text":"Laptop / tablet + charger"},{"id":"tec3","text":"Power bank (carry-on only)"},{"id":"tec4","text":"Plug adapter for the country"},{"id":"tec5","text":"eSIM or local SIM sorted"},{"id":"tec6","text":"Disable home-carrier roaming"},{"id":"tec7","text":"Headphones"},{"id":"tec8","text":"Camera, spare battery, SD cards"},{"id":"tec9","text":"All charging cables"}]},{"id":"cat-cloth","jp":"服・くつ","name":"Clothing & Shoes","tasks":false,"items":[{"id":"clo1","text":"Comfortable walking shoes (wear the bulky pair)"},{"id":"clo2","text":"Second pair of shoes"},{"id":"clo9","text":"T-shirts / tops ×{q}"},{"id":"clo10","text":"Trousers / shorts ×2–3"},{"id":"clo8","text":"Underwear ×{q}"},{"id":"clo3","text":"Socks ×{q} (no holes)"},{"id":"clo4","text":"Light jacket + one warm layer"},{"id":"clo5","text":"Compact umbrella or rain shell"},{"id":"clo6","text":"Sleepwear"},{"id":"clo7","text":"One smart outfit"}]},{"id":"cat-toil","jp":"洗面用具・薬","name":"Toiletries & Health","tasks":false,"items":[{"id":"toi1","text":"Toothbrush & toothpaste"},{"id":"toi2","text":"Deodorant"},{"id":"toi3","text":"Prescription meds + copy of prescription"},{"id":"toi4","text":"Painkillers & motion-sickness tablets"},{"id":"toi5","text":"Plasters / small first-aid kit"},{"id":"toi6","text":"Hand sanitiser & tissues"},{"id":"toi7","text":"Sunscreen"}]},{"id":"cat-day","jp":"お出かけバッグ","name":"Day Bag","tasks":false,"items":[{"id":"day1","text":"Foldable daypack or tote"},{"id":"day2","text":"Reusable water bottle"},{"id":"day3","text":"Handkerchief / small towel"},{"id":"day4","text":"Coin purse"},{"id":"day5","text":"Offline maps + translation app"},{"id":"day6","text":"Snacks for travel days"}]},{"id":"cat-extra","jp":"その他","name":"Extras","tasks":false,"items":[{"id":"ext1","text":"Packing cubes"},{"id":"ext2","text":"Foldable spare bag for the trip home"},{"id":"ext3","text":"Luggage tags with contact info"},{"id":"ext4","text":"Ziplock / laundry bags"}]},{"id":"cat-before","jp":"出発前","name":"Before You Leave","tasks":true,"items":[{"id":"bef1","text":"Check passport expiry for everyone travelling"},{"id":"bef2","text":"Notify bank & card companies"},{"id":"bef3","text":"Order / get local currency"},{"id":"bef4","text":"Book long-distance transport"},{"id":"bef5","text":"Book activities / tickets in advance"},{"id":"bef6","text":"Book / confirm rental car"},{"id":"bef7","text":"Online check-in (24h before each flight)"},{"id":"bef8","text":"Confirm airline baggage allowance"},{"id":"bef9","text":"Arrange airport parking / transfer"},{"id":"bef10","text":"Hold mail / deliveries"},{"id":"bef11","text":"Arrange home / pet / plant care"},{"id":"bef12","text":"Back up documents to the cloud"},{"id":"bef13","text":"Prep phone (unlock / roaming / eSIM)"}]}]}
+</script>
+<script id="state" type="application/json">
+{"trip":"My trip","dest":"","date":"","endDate":"","season":"shoulder","tipsHidden":false,"v":5,"view":"luggage","updatedAt":1788000000000,"bags":[{"id":"bag-backpack","name":"Backpack","note":"Laptop, electronics, documents, valuables, day stuff","role":"carry","ready":false},{"id":"bag-suitcase","name":"Suitcase","note":"Main clothing bag","role":"check","ready":false},{"id":"bag-carry","name":"Carry-on","note":"One change of clothes + essentials","role":"carry","ready":false},{"id":"bag-wear","name":"Wear on plane","note":"Bulky shoes + jacket, worn through the airport","role":"wear","ready":false}],"categories":[{"id":"cat-doc","jp":"書類・お金","name":"Documents & Money","tasks":false,"items":[{"id":"doc1","text":"Passport — valid 6+ months","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc2","text":"Visa / entry requirements checked","done":false,"bag":"","destOnly":false},{"id":"doc3","text":"Flight confirmations (printed + offline)","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc4","text":"Travel insurance policy","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc5","text":"Local currency cash","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc6","text":"Cards that work abroad + notify bank","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc7","text":"Photos of passport, cards, insurance","done":false,"bag":"","destOnly":false},{"id":"doc8","text":"Accommodation confirmations","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc9","text":"Rail passes / transit tickets booked","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc10","text":"Rental car booking + International Driving Permit","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc11","text":"Transit card set up in phone wallet","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc12","text":"Emergency contacts + embassy details","done":false,"bag":"bag-backpack","destOnly":false}]},{"id":"cat-tech","jp":"電子機器","name":"Tech & Electronics","tasks":false,"items":[{"id":"tec1","text":"Phone + charger","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec2","text":"Laptop / tablet + charger","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec3","text":"Power bank (carry-on only)","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec4","text":"Plug adapter for the country","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec5","text":"eSIM or local SIM sorted","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec6","text":"Disable home-carrier roaming","done":false,"bag":"","destOnly":false},{"id":"tec7","text":"Headphones","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec8","text":"Camera, spare battery, SD cards","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec9","text":"All charging cables","done":false,"bag":"bag-backpack","destOnly":false}]},{"id":"cat-cloth","jp":"服・くつ","name":"Clothing & Shoes","tasks":false,"items":[{"id":"clo1","text":"Comfortable walking shoes (wear the bulky pair)","done":false,"bag":"bag-wear","destOnly":false},{"id":"clo2","text":"Second pair of shoes","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo9","text":"T-shirts / tops ×{q}","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo10","text":"Trousers / shorts ×2–3","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo8","text":"Underwear ×{q}","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo3","text":"Socks ×{q} (no holes)","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo4","text":"Light jacket + one warm layer","done":false,"bag":"bag-wear","destOnly":false},{"id":"clo5","text":"Compact umbrella or rain shell","done":false,"bag":"bag-backpack","destOnly":false},{"id":"clo6","text":"Sleepwear","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo7","text":"One smart outfit","done":false,"bag":"bag-suitcase","destOnly":false}]},{"id":"cat-toil","jp":"洗面用具・薬","name":"Toiletries & Health","tasks":false,"items":[{"id":"toi1","text":"Toothbrush & toothpaste","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"toi2","text":"Deodorant","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"toi3","text":"Prescription meds + copy of prescription","done":false,"bag":"bag-backpack","destOnly":false},{"id":"toi4","text":"Painkillers & motion-sickness tablets","done":false,"bag":"bag-backpack","destOnly":false},{"id":"toi5","text":"Plasters / small first-aid kit","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"toi6","text":"Hand sanitiser & tissues","done":false,"bag":"bag-backpack","destOnly":false},{"id":"toi7","text":"Sunscreen","done":false,"bag":"bag-suitcase","destOnly":false}]},{"id":"cat-day","jp":"お出かけバッグ","name":"Day Bag","tasks":false,"items":[{"id":"day1","text":"Foldable daypack or tote","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"day2","text":"Reusable water bottle","done":false,"bag":"bag-backpack","destOnly":false},{"id":"day3","text":"Handkerchief / small towel","done":false,"bag":"bag-backpack","destOnly":false},{"id":"day4","text":"Coin purse","done":false,"bag":"bag-backpack","destOnly":false},{"id":"day5","text":"Offline maps + translation app","done":false,"bag":"","destOnly":false},{"id":"day6","text":"Snacks for travel days","done":false,"bag":"bag-backpack","destOnly":false}]},{"id":"cat-extra","jp":"その他","name":"Extras","tasks":false,"items":[{"id":"ext1","text":"Packing cubes","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"ext2","text":"Foldable spare bag for the trip home","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"ext3","text":"Luggage tags with contact info","done":false,"bag":"bag-backpack","destOnly":false},{"id":"ext4","text":"Ziplock / laundry bags","done":false,"bag":"bag-suitcase","destOnly":false}]},{"id":"cat-before","jp":"出発前","name":"Before You Leave","tasks":true,"items":[{"id":"bef1","text":"Check passport expiry for everyone travelling","done":false,"bag":"","destOnly":false},{"id":"bef2","text":"Notify bank & card companies","done":false,"bag":"","destOnly":false},{"id":"bef3","text":"Order / get local currency","done":false,"bag":"","destOnly":false},{"id":"bef4","text":"Book long-distance transport","done":false,"bag":"","destOnly":false},{"id":"bef5","text":"Book activities / tickets in advance","done":false,"bag":"","destOnly":false},{"id":"bef6","text":"Book / confirm rental car","done":false,"bag":"","destOnly":false},{"id":"bef7","text":"Online check-in (24h before each flight)","done":false,"bag":"","destOnly":false},{"id":"bef8","text":"Confirm airline baggage allowance","done":false,"bag":"","destOnly":false},{"id":"bef9","text":"Arrange airport parking / transfer","done":false,"bag":"","destOnly":false},{"id":"bef10","text":"Hold mail / deliveries","done":false,"bag":"","destOnly":false},{"id":"bef11","text":"Arrange home / pet / plant care","done":false,"bag":"","destOnly":false},{"id":"bef12","text":"Back up documents to the cloud","done":false,"bag":"","destOnly":false},{"id":"bef13","text":"Prep phone (unlock / roaming / eSIM)","done":false,"bag":"","destOnly":false}]}],"itinerary":[]}
+</script>
+
+<script id="appjs">
+(function(){
+  "use strict";
+
+  var STORE_KEY = "jtc:state:v1";
+  var SCHEMA = 5;
+  var SAVE_DELAY = 6000;
+  var LABELS = {
+    saved: "Saved",
+    saving: "Saving…",
+    unsaved: "Not saved yet",
+    local: "Saved on this device",
+    readonly: "Read-only view"
+  };
+  var DOW = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+  var ROLE_LABEL = { carry: "Carry-on / on you", check: "Checked", wear: "Worn on the plane" };
+  var ROLE_SHORT = { carry: "手荷物", check: "預け荷物", wear: "着用" };
+  var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+  var TABS = [
+    { v: "luggage", k: "かばん", e: "Luggage", ic: SVG_OPEN + '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5"/></svg>' },
+    { v: "list", k: "持ち物", e: "Checklist", ic: SVG_OPEN + '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3.5A1.5 1.5 0 0 1 10.5 2h3A1.5 1.5 0 0 1 15 3.5V4M8.5 13l2.2 2.2L15.5 10.5"/></svg>' },
+    { v: "bybag", k: "荷造り", e: "Packing", ic: SVG_OPEN + '<path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/></svg>' },
+    { v: "itin", k: "旅程", e: "Itinerary", ic: SVG_OPEN + '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>' }
+  ];
+
+  var SEASONS = [
+    { k: "hot", jp: "夏", e: "Hot / summer" },
+    { k: "shoulder", jp: "春秋", e: "Spring / autumn" },
+    { k: "cold", jp: "冬", e: "Cold / winter" },
+    { k: "rainy", jp: "梅雨", e: "Rainy / monsoon" },
+    { k: "beach", jp: "海", e: "Beach / tropical" }
+  ];
+
+  var SEASON_PACKS = {
+    hot: [
+      "Extra t-shirts ×{q}", "Shorts ×2–3", "Sandals", "Sun hat / cap", "SPF 50 sunscreen",
+      "Cooling towel", "Electrolyte tablets", "Insect repellent", "Handheld / folding fan"
+    ],
+    shoulder: [
+      "Light rain shell", "Versatile knit or fleece", "Layering long-sleeves ×2", "Compact umbrella"
+    ],
+    cold: [
+      "Thermal base layers ×2", "Insulated coat", "Gloves", "Beanie / warm hat", "Scarf",
+      "Wool socks ×{q}", "Hand warmers", "Lip balm + heavy moisturiser", "Waterproof boots"
+    ],
+    rainy: [
+      "Waterproof jacket", "Quick-dry clothes ×3", "Dry bags / ziplocks", "Waterproof phone pouch",
+      "Spare socks ×3", "Packable rain cover for your bag"
+    ],
+    beach: [
+      "Swimwear ×2", "Rash guard", "Reef-safe sunscreen", "Aloe / after-sun", "Flip-flops",
+      "Beach bag", "Snorkel mask", "Dry bag"
+    ]
+  };
+  var PACK_ROLE = { "sandals":"check","flip-flops":"check","boots":"wear","coat":"wear","jacket":"wear","scarf":"wear" };
+
+  var TIPS = [
+    { where: "luggage", text: "Power bank and spare lithium batteries must go in your carry-on — never a checked bag." },
+    { where: "luggage", text: "Budget carriers cap checked bags tighter than the big airlines — weigh your bag at home." },
+    { where: "list", dest: "japan", text: "Set up Suica or Pasmo in Apple Wallet before you fly — no queue on arrival; works on trains, buses and konbini." },
+    { where: "list", dest: "japan", text: "Carry cash. Rural areas, small restaurants and some inns are still cash-only; konbini ATMs take foreign cards." },
+    { where: "list", dest: "japan", text: "Deodorant, tampons and specific OTC meds are hard to find in Japan — bring your own." },
+    { where: "list", text: "Online check-in opens 24–48h before each flight — set a phone reminder now." },
+    { where: "packing", text: "Wear your bulkiest shoes and heaviest jacket on the plane to save bag space." },
+    { where: "packing", text: "If your accommodation has laundry, pack about half the clothes and wash mid-trip." },
+    { where: "itin", text: "Reserve long-distance trains as early as booking opens — window seats go fast." }
+  ];
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function uid(p){ return (p||"x") + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  function defaultBags(){
+    return [
+      { id:"bag-backpack", name:"Backpack", note:"Laptop, electronics, documents, valuables, day stuff", role:"carry", ready:false },
+      { id:"bag-duffel", name:"Suitcase", note:"Main clothing bag", role:"check", ready:false },
+      { id:"bag-suitcase", name:"Large Suitcase", note:"Alt / overflow checked bag", role:"check", ready:false },
+      { id:"bag-wear", name:"Wear on plane", note:"Bulky shoes + jacket", role:"wear", ready:false }
+    ];
+  }
+
+  var EMPTY = { trip:"Japan", dest:"Japan", date:"", endDate:"", season:"shoulder", tipsHidden:false, view:"luggage", v:SCHEMA, bags:defaultBags(), categories:[], itinerary:[] };
+
+  function normDay(dd){
+    return {
+      id: (dd && dd.id) || uid("day"),
+      date: (dd && typeof dd.date === "string") ? dd.date : "",
+      label: (dd && typeof dd.label === "string") ? dd.label : "",
+      entries: (dd && Array.isArray(dd.entries) ? dd.entries : []).map(function(en){
+        return {
+          id: (en && en.id) || uid("stp"),
+          time: (en && typeof en.time === "string") ? en.time : "",
+          title: (en && typeof en.title === "string") ? en.title : "",
+          note: (en && typeof en.note === "string") ? en.note : ""
+        };
+      })
+    };
+  }
+
+  function loadState(){
+    var baked = null;
+    try { baked = JSON.parse(document.getElementById("state").textContent); } catch(e){}
+    if(!baked || !Array.isArray(baked.categories)) baked = null;
+
+    var local = null;
+    try { local = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch(e){}
+    if(local && !Array.isArray(local.categories)) local = null;
+
+    var chosen, fromLocal = false;
+    var bakedNewerSchema = baked && (!local || (baked.v || 0) > (local.v || 0));
+    if(baked && local && !bakedNewerSchema && typeof local.updatedAt === "number" && local.updatedAt > (baked.updatedAt || 0)){
+      chosen = local; fromLocal = true;
+    } else if(baked){
+      chosen = baked;
+    } else if(local){
+      chosen = local; fromLocal = true;
+    } else {
+      chosen = JSON.parse(JSON.stringify(EMPTY));
+    }
+
+    return { state: normalize(chosen), fromLocal: fromLocal };
+  }
+
+  function normalize(chosen){
+    if(!chosen || typeof chosen !== "object") chosen = {};
+    chosen.trip = typeof chosen.trip === "string" ? chosen.trip : "Japan";
+    chosen.dest = typeof chosen.dest === "string" ? chosen.dest : (chosen.trip || "");
+    chosen.date = typeof chosen.date === "string" ? chosen.date : "";
+    chosen.endDate = typeof chosen.endDate === "string" ? chosen.endDate : "";
+    chosen.season = ["hot","cold","shoulder","rainy","beach"].indexOf(chosen.season) >= 0 ? chosen.season : "shoulder";
+    chosen.tipsHidden = !!chosen.tipsHidden;
+    chosen.view = (chosen.view === "luggage" || chosen.view === "bybag" || chosen.view === "itin") ? chosen.view : "list";
+    chosen.bags = (Array.isArray(chosen.bags) && chosen.bags.length)
+      ? chosen.bags.map(function(b){
+          return {
+            id: (b && b.id) || uid("bag"),
+            name: (b && typeof b.name === "string") ? b.name : "",
+            note: (b && typeof b.note === "string") ? b.note : "",
+            role: (b && (b.role === "carry" || b.role === "check" || b.role === "wear")) ? b.role : "check",
+            ready: !!(b && b.ready)
+          };
+        })
+      : defaultBags();
+    chosen.categories = (Array.isArray(chosen.categories) ? chosen.categories : []).map(function(c){
+      var isTasks = !!(c && c.tasks) || (c && c.id === "cat-before");
+      return {
+        id: c.id || uid("cat"),
+        jp: typeof c.jp === "string" ? c.jp : "",
+        name: typeof c.name === "string" ? c.name : "",
+        tasks: isTasks,
+        items: (Array.isArray(c.items) ? c.items : []).map(function(it){
+          return {
+            id: it.id || uid("it"),
+            text: typeof it.text === "string" ? it.text : "",
+            done: !!it.done,
+            bag: isTasks ? "" : (typeof it.bag === "string" ? it.bag : ""),
+            destOnly: !!it.destOnly
+          };
+        })
+      };
+    });
+    chosen.itinerary = (Array.isArray(chosen.itinerary) ? chosen.itinerary : []).map(normDay);
+    chosen.v = SCHEMA;
+    return chosen;
+  }
+
+  function readJSONTag(id, fallback){
+    try {
+      var el = document.getElementById(id);
+      return el ? JSON.parse(el.textContent) : fallback;
+    } catch(e){ return fallback; }
+  }
+  var DEFAULTS = (function(){
+    var d = readJSONTag("defaults", null);
+    return (d && Array.isArray(d.categories)) ? d : { categories: [] };
+  })();
+  var ITIN_DEFAULT = (function(){
+    var d = readJSONTag("itin-default", null);
+    return Array.isArray(d) ? d : [];
+  })();
+
+  function restoreDefaults(dryRun){
+    var added = 0;
+    DEFAULTS.categories.forEach(function(dc, dci){
+      var cat = findCat(dc.id);
+      if(!cat){
+        cat = {
+          id: dc.id, jp: dc.jp || "", name: dc.name || "",
+          tasks: !!dc.tasks || dc.id === "cat-before", items: []
+        };
+        if(!dryRun) STATE.categories.splice(Math.min(dci, STATE.categories.length), 0, cat);
+      }
+      (dc.items || []).forEach(function(di, dii){
+        if(cat.items.some(function(it){ return it.id === di.id; })) return;
+        added++;
+        if(dryRun) return;
+        cat.items.splice(Math.min(dii, cat.items.length), 0, {
+          id: di.id, text: di.text, done: false, destOnly: !!di.destOnly,
+          bag: cat.tasks ? "" : guessBag(di.text)
+        });
+      });
+    });
+    return added;
+  }
+
+  function restoreItinerary(){
+    if(!ITIN_DEFAULT.length) return;
+    STATE.itinerary = JSON.parse(JSON.stringify(ITIN_DEFAULT)).map(normDay);
+  }
+
+  // ---- trip length + auto quantities ----
+  function tripDays(){
+    if(!STATE.date || !STATE.endDate) return 0;
+    var a = STATE.date.split("-"), b = STATE.endDate.split("-");
+    if(a.length !== 3 || b.length !== 3) return 0;
+    var da = Date.UTC(+a[0], +a[1] - 1, +a[2]);
+    var db = Date.UTC(+b[0], +b[1] - 1, +b[2]);
+    var n = Math.round((db - da) / 86400000) + 1;
+    return n > 0 ? n : 0;
+  }
+  function qtyN(){
+    var d = tripDays();
+    if(!d) return 7;
+    return Math.max(3, Math.min(10, Math.ceil(d / 2)));
+  }
+  function itxt(t){
+    return esc(t).replace(/×\s*\{q\}/g, "×" + qtyN()).replace(/\{q\}/g, String(qtyN()));
+  }
+
+  // ---- season packs ----
+  function packRole(text){
+    var s = text.toLowerCase();
+    for(var k in PACK_ROLE){ if(s.indexOf(k) >= 0) return PACK_ROLE[k]; }
+    if(/\bhat\b|\bcap\b|sunscreen|repellent|electrolyte|towel|warmer|balm|pouch|\bfan\b|\bbag\b/.test(s)) return "carry";
+    return "check";
+  }
+  function bagForRole(role){
+    for(var i = 0; i < STATE.bags.length; i++){ if(STATE.bags[i].role === role) return STATE.bags[i].id; }
+    return STATE.bags.length ? STATE.bags[0].id : "";
+  }
+  function seasonCat(){
+    var c = findCat("cat-season");
+    if(!c){ c = { id: "cat-season", jp: "季節", name: "Season extras", tasks: false, items: [] }; STATE.categories.push(c); }
+    return c;
+  }
+  function packItemId(seasonKey, i){ return "pk-" + seasonKey + "-" + i; }
+  function packAdded(seasonKey){
+    var list = SEASON_PACKS[seasonKey] || [];
+    var c = findCat("cat-season");
+    if(!c || !list.length) return false;
+    return list.every(function(_, i){ return c.items.some(function(it){ return it.id === packItemId(seasonKey, i); }); });
+  }
+  function togglePack(seasonKey){
+    var list = SEASON_PACKS[seasonKey] || [];
+    if(packAdded(seasonKey)){
+      var c = findCat("cat-season");
+      if(c) c.items = c.items.filter(function(it){ return it.id.indexOf("pk-" + seasonKey + "-") !== 0; });
+      if(c && !c.items.length) STATE.categories = STATE.categories.filter(function(x){ return x !== c; });
+      return;
+    }
+    var cat = seasonCat();
+    list.forEach(function(text, i){
+      var id = packItemId(seasonKey, i);
+      if(cat.items.some(function(it){ return it.id === id; })) return;
+      cat.items.push({ id: id, text: text, done: false, destOnly: false, bag: bagForRole(packRole(text)) });
+    });
+  }
+
+  // ---- archive / new trip ----
+  function archiveTrip(){
+    try {
+      var arr = JSON.parse(localStorage.getItem("jtc:archive") || "[]");
+      arr.unshift({ at: Date.now(), name: STATE.dest || STATE.trip || "Trip", state: JSON.parse(JSON.stringify(STATE)) });
+      localStorage.setItem("jtc:archive", JSON.stringify(arr.slice(0, 3)));
+    } catch(e){}
+  }
+  function latestArchive(){
+    try { var a = JSON.parse(localStorage.getItem("jtc:archive") || "[]"); return a[0] || null; }
+    catch(e){ return null; }
+  }
+  function newTrip(name){
+    archiveTrip();
+    STATE.itinerary = [];
+    STATE.trip = name || "New trip";
+    STATE.dest = name || "";
+    STATE.date = ""; STATE.endDate = "";
+    STATE.categories = STATE.categories.filter(function(c){ return c.id !== "cat-season"; });
+    STATE.categories.forEach(function(c){
+      c.items = c.items.filter(function(it){ return !it.destOnly; });
+      c.items.forEach(function(it){ it.done = false; });
+    });
+    STATE.bags.forEach(function(b){ b.ready = false; });
+    STATE.view = "luggage";
+  }
+
+  // ---- itinerary text format ----
+  function normDate(s){
+    s = String(s || "").trim();
+    var iso = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if(iso) return iso[1] + "-" + ("0" + iso[2]).slice(-2) + "-" + ("0" + iso[3]).slice(-2);
+    var d = new Date(s);
+    if(!isNaN(d.getTime())) return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    return "";
+  }
+  var TIME_RE = /^(\d{1,2}(:\d{2})?\s*(am|pm)?)(\s*[–-]\s*\d{1,2}(:\d{2})?\s*(am|pm)?)?\+?$|^(morning|afternoon|evening|night|all day|free|stay|travel day|~?\d{1,2}(:\d{2})?\s*(am|pm)?)$/i;
+  function parseItinerary(text){
+    var lines = String(text).replace(/\r/g, "").split("\n");
+    var days = [], cur = null;
+    lines.forEach(function(raw){
+      var line = raw.trim();
+      if(!line) return;
+      var h = line.match(/^#+\s*(?:day\s*:?\s*)?(.+)$/i);
+      if(h){
+        var parts = h[1].split(/\s*[|—–]\s*|\s+-\s+/);
+        var dateRaw = (parts.shift() || "").trim();
+        cur = { id: uid("day"), date: normDate(dateRaw), label: parts.join(" — ").trim(), entries: [] };
+        days.push(cur);
+        return;
+      }
+      if(!cur){ cur = { id: uid("day"), date: "", label: "", entries: [] }; days.push(cur); }
+      var segs = line.replace(/^[-*•]\s*/, "").split(/\s*[|—–]\s*|\s+-\s+/).map(function(x){ return x.trim(); });
+      var time = "", title = "", note = "";
+      if(segs.length && TIME_RE.test(segs[0])){ time = segs.shift(); }
+      title = segs.shift() || "";
+      note = segs.join(" · ");
+      if(!title && time){ title = time; time = ""; }
+      if(title || note) cur.entries.push({ id: uid("stp"), time: time, title: title, note: note });
+    });
+    return days.filter(function(d){ return d.entries.length || d.label || d.date; });
+  }
+  function itineraryToText(){
+    var days = STATE.itinerary.slice().sort(function(x, y){
+      return (x.date || "9999").localeCompare(y.date || "9999");
+    });
+    return days.map(function(d){
+      var head = "# Day: " + (d.date || "?") + (d.label ? " | " + d.label : "");
+      var rows = d.entries.map(function(e){
+        return "- " + [e.time, e.title].filter(Boolean).join(" | ") + (e.note ? " | " + e.note : "");
+      });
+      return head + (rows.length ? "\n" + rows.join("\n") : "");
+    }).join("\n\n") + "\n";
+  }
+
+  // ---- tips ----
+  function tipBlock(where){
+    if(STATE.tipsHidden) return "";
+    var dest = (STATE.dest || "").toLowerCase();
+    var picks = TIPS.filter(function(t){
+      return t.where === where && (!t.dest || dest.indexOf(t.dest) >= 0);
+    }).slice(0, 2);
+    if(!picks.length) return "";
+    return '<div class="tips">' + picks.map(function(t){
+      return '<div class="tip"><span class="tip-k">ヒント</span> ' + esc(t.text) + '</div>';
+    }).join("") + '</div>';
+  }
+
+  var loaded = loadState();
+  var STATE = loaded.state;
+  var statusState = loaded.fromLocal ? "unsaved" : "saved";
+  var focusKey = null;
+  var setupOpen = false;
+  try { setupOpen = localStorage.getItem("jtc:setupOpen") === "1"; } catch(e){}
+
+  var artifactNS = null, artifactResolved = false, readOnly = false, saveTimer = null, publishing = false;
+
+  function writeLocal(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(STATE)); } catch(e){}
+  }
+  function setStatus(s){
+    statusState = s;
+    var el = document.getElementById("status");
+    if(!el) return;
+    el.setAttribute("data-s", s);
+    var t = el.querySelector(".txt");
+    if(t) t.textContent = LABELS[s] || "";
+  }
+  function touch(){
+    STATE.updatedAt = Date.now();
+    writeLocal();
+    if(readOnly){ setStatus("readonly"); return; }
+    setStatus("unsaved");
+    if(saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(flush, SAVE_DELAY);
+  }
+  function flush(){
+    if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+    if(readOnly || publishing) return;
+    if(!artifactResolved){ saveTimer = setTimeout(flush, 1000); return; }
+    if(!artifactNS){ setStatus("local"); return; }
+    publishing = true;
+    setStatus("saving");
+    try {
+      sessionStorage.setItem("jtc:scroll", String(window.scrollY || window.pageYOffset || 0));
+      sessionStorage.setItem("jtc:justsaved", "1");
+    } catch(e){}
+    artifactNS.publish(renderDocument(STATE)).then(function(){
+      /* every open view, this one included, reloads to the new version */
+    }, function(err){
+      publishing = false;
+      var code = err && err.code;
+      if(code === "conflict"){ setStatus("saving"); return; }
+      if(code === "not_writer" || code === "not_granted" || code === "not_declared" ||
+         code === "capability_disabled" || code === "capability_removed" || code === "consent_required"){
+        readOnly = true; setStatus("readonly"); render(); return;
+      }
+      if(code === "rate_limited"){
+        setStatus("unsaved");
+        if(saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(flush, 5000);
+        return;
+      }
+      setStatus("unsaved");
+      if(saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(flush, 3500);
+    });
+  }
+
+  function counts(){
+    var t = 0, d = 0;
+    STATE.categories.forEach(function(c){
+      c.items.forEach(function(it){ t++; if(it.done) d++; });
+    });
+    return { total: t, done: d };
+  }
+  function countdown(){
+    if(!STATE.date) return "";
+    var p = STATE.date.split("-");
+    if(p.length !== 3) return "";
+    var target = new Date(+p[0], +p[1] - 1, +p[2]);
+    if(isNaN(target.getTime())) return "";
+    var now = new Date();
+    var a = Date.UTC(target.getFullYear(), target.getMonth(), target.getDate());
+    var b = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = Math.round((a - b) / 86400000);
+    if(days > 1) return "<b>" + days + "</b> days to go";
+    if(days === 1) return "<b>1</b> day to go";
+    if(days === 0) return "<b>今日</b> the day is here";
+    if(days === -1) return "<b>1</b> day in";
+    return "<b>" + Math.abs(days) + "</b> days in";
+  }
+
+  function bagById(id){
+    for(var i = 0; i < STATE.bags.length; i++){
+      if(STATE.bags[i].id === id) return STATE.bags[i];
+    }
+    return null;
+  }
+  function bagOptions(sel){
+    var o = '<option value="">— bag —</option>';
+    STATE.bags.forEach(function(b){
+      o += '<option value="' + esc(b.id) + '"' + (b.id === sel ? " selected" : "") + '>' + esc(b.name || "Bag") + '</option>';
+    });
+    return o;
+  }
+  function guessRole(text){
+    var s = " " + String(text).toLowerCase() + " ";
+    if(/^\s*(check |notify |order |reserve |book |confirm |turn off|online check|back up|arrange |unlock |get |adjust |look into|register |screenshot|visit )/.test(s)) return "";
+    if(/\bwear\b|\bworn\b|on the plane|plane outfit|through the airport|bulky pair/.test(s)) return "wear";
+    if(/passport|visa|flight|boarding|itinerary|insurance|reservation|licen|permit|\bidp\b|\bcash\b|\byen\b|\bwon\b|\bcard\b|wallet|laptop|charger|\bcable|power bank|\badapter\b|\besim\b|\bphone\b|headphone|earbud|camera|battery|\bsd card|medication|\bmeds\b|prescription|painkill|motion|first[- ]?aid|plaster|sanitiser|sanitizer|tissue|glasses|\bkeys\b|valuable|daypack|day bag|\btote\b|water bottle|snack|umbrella|coin purse|handkerchief|translat|offline map|hand /.test(s)) return "carry";
+    return "check";
+  }
+  function guessBag(text){
+    var role = guessRole(text);
+    if(!role) return "";
+    for(var i = 0; i < STATE.bags.length; i++){ if(STATE.bags[i].role === role) return STATE.bags[i].id; }
+    return STATE.bags.length ? STATE.bags[0].id : "";
+  }
+  function autoAssign(onlyUnassigned){
+    var n = 0;
+    STATE.categories.forEach(function(c){
+      if(c.tasks) return;
+      c.items.forEach(function(it){
+        if(onlyUnassigned && it.bag && bagById(it.bag)) return;
+        var g = guessBag(it.text);
+        if(g && g !== it.bag){ it.bag = g; n++; }
+      });
+    });
+    return n;
+  }
+
+  function itemRow(catId, it, catLabel, isTasks){
+    var has = it.bag && bagById(it.bag);
+    var bagCtrl = isTasks ? "" :
+      '<select class="bagsel' + (has ? "" : " empty") + '" data-act="setbag" data-cat="' + esc(catId) + '" data-id="' + esc(it.id) + '" aria-label="Which bag">' + bagOptions(it.bag || "") + '</select>';
+    return '<li class="item' + (it.done ? " done" : "") + (isTasks ? " taskrow" : "") + '" data-id="' + esc(it.id) + '">' +
+      '<label><input type="checkbox" data-act="toggle" data-cat="' + esc(catId) + '" data-id="' + esc(it.id) + '"' + (it.done ? " checked" : "") + '>' +
+      '<span class="box" aria-hidden="true"></span>' +
+      '<span class="item-text">' + itxt(it.text) + (catLabel ? '<span class="item-cat">' + esc(catLabel) + '</span>' : '') + '</span></label>' +
+      bagCtrl +
+      '<button class="del" type="button" data-act="del-item" data-cat="' + esc(catId) + '" data-id="' + esc(it.id) + '" aria-label="Remove item" title="Remove">✕</button>' +
+      '</li>';
+  }
+
+  function catCard(c){
+    var d = 0; c.items.forEach(function(it){ if(it.done) d++; });
+    return '<li class="cat" data-id="' + esc(c.id) + '">' +
+      '<div class="cat-head">' +
+        '<div class="cat-titles">' +
+          (c.jp ? '<div class="cat-jp">' + esc(c.jp) + (c.tasks ? ' · to-dos, no bag' : '') + '</div>' : '') +
+          '<input class="cat-name" data-field="catname" data-id="' + esc(c.id) + '" value="' + esc(c.name) + '" placeholder="Category name" aria-label="Category name">' +
+        '</div>' +
+        '<span class="cat-count">' + d + '/' + c.items.length + '</span>' +
+        '<button class="del" type="button" data-act="del-cat" data-id="' + esc(c.id) + '" aria-label="Delete category" title="Delete list">✕</button>' +
+      '</div>' +
+      '<ul class="items">' + c.items.map(function(it){ return itemRow(c.id, it, null, c.tasks); }).join("") + '</ul>' +
+      '<form class="additem" data-act="add-item" data-cat="' + esc(c.id) + '">' +
+        '<input type="text" placeholder="Add an item…" autocomplete="off" aria-label="Add an item">' +
+        '<button class="btn btn-primary" type="submit">Add</button>' +
+      '</form>' +
+    '</li>';
+  }
+
+  function listBody(c){
+    var td = tripDays();
+    var body = tipBlock("list");
+    body += STATE.categories.length
+      ? '<ul class="cats">' + STATE.categories.map(catCard).join("") + '</ul>'
+      : '<p class="empty">No lists yet — add your first category below.</p>';
+    body += '<div class="actions">' +
+      '<button class="btn btn-add" type="button" data-act="add-cat">＋ New category</button>' +
+      '<button class="btn btn-ghost" type="button" data-act="autoassign">Auto-assign bags</button>' +
+      '<button class="btn btn-ghost" type="button" data-act="restore-defaults">↺ Restore default items</button>' +
+      (c.done ? '<button class="btn btn-ghost" type="button" data-act="uncheck-all">Uncheck everything</button>' : '') +
+      '</div>' +
+      '<p class="foot">' +
+      (td ? 'Quantities (×' + qtyN() + ') auto-set for your ' + td + '-day trip — change the dates in <b>Luggage</b>. ' : '') +
+      'Every item has a <b>bag</b> dropdown; new items are auto-assigned as you add them. Season extras and “Start a new trip” are in the <b>Luggage</b> tab.<br><b>Sharing:</b> a view-only link gives each person their own device-only copy — your master stays yours.</p>';
+    return body;
+  }
+
+  function bagStats(){
+    var m = {};
+    STATE.categories.forEach(function(cat){
+      cat.items.forEach(function(it){
+        if(!it.bag) return;
+        m[it.bag] = m[it.bag] || { n: 0, d: 0 };
+        m[it.bag].n++; if(it.done) m[it.bag].d++;
+      });
+    });
+    return m;
+  }
+
+  function setupCard(){
+    var seasonChips = SEASONS.map(function(s){
+      return '<button class="chip' + (STATE.season === s.k ? " on" : "") + '" type="button" data-act="season" data-s="' + s.k + '">' +
+        '<span class="chip-k">' + s.jp + '</span> ' + s.e + '</button>';
+    }).join("");
+    var packBtns = SEASONS.map(function(s){
+      var on = packAdded(s.k);
+      var cls = "btn btn-ghost pack-btn" + (on ? " on" : (s.k === STATE.season ? " suggested" : ""));
+      return '<button class="' + cls + '" type="button" data-act="pack" data-s="' + s.k + '">' +
+        (on ? "✓ " : "＋ ") + s.e + '</button>';
+    }).join("");
+    var seasonNow = "";
+    for(var i = 0; i < SEASONS.length; i++){ if(SEASONS[i].k === STATE.season) seasonNow = SEASONS[i].e; }
+    var head = '<button class="setup-head" type="button" data-act="toggle-setup" aria-expanded="' + (setupOpen ? "true" : "false") + '">' +
+      '<span class="setup-jp">準備</span><span class="setup-title">Trip setup</span>' +
+      '<span class="setup-meta">' + esc(seasonNow) + '</span>' +
+      '<span class="setup-chev">' + (setupOpen ? "▾" : "▸") + '</span></button>';
+    if(!setupOpen) return '<div class="setup collapsed">' + head + '</div>';
+    return '<div class="setup">' + head +
+      '<div class="setup-sec">' +
+        '<span class="setup-lbl">Season</span>' +
+        '<p class="setup-hint">Pick the climate you’re packing for. It highlights the matching packing extras below and keeps tips relevant.</p>' +
+        '<div class="chips">' + seasonChips + '</div>' +
+      '</div>' +
+      '<div class="setup-sec">' +
+        '<span class="setup-lbl">Packing extras</span>' +
+        '<p class="setup-hint">Tap a climate to drop its kit into your <b>Checklist</b> — it lands in a <b>Season extras</b> list you can trim or delete. Tap again to remove it. The button glows for your chosen season.</p>' +
+        '<div class="chips">' + packBtns + '</div>' +
+      '</div>' +
+      '<div class="setup-actions">' +
+        '<button class="btn btn-ghost" type="button" data-act="toggle-tips">' + (STATE.tipsHidden ? "Show travel tips" : "Hide travel tips") + '</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function b64enc(s){ try { return btoa(unescape(encodeURIComponent(s))); } catch(e){ return ""; } }
+  function b64dec(s){ try { return decodeURIComponent(escape(atob(s))); } catch(e){ return ""; } }
+
+  function newTripBlock(){
+    var arch = latestArchive();
+    return '<div class="newtrip">' +
+      '<div class="setup-sec">' +
+        '<span class="setup-lbl">Back up &amp; restore</span>' +
+        '<p class="setup-hint"><b>Save or move this checklist.</b> Export copies everything — checklist, bags, itinerary, dates — to a code. Restore pastes it back: onto another device, or after an app update that reset your data.</p>' +
+        '<div class="setup-actions"><button class="btn btn-ghost" type="button" data-act="backup-open">Back up / restore…</button></div>' +
+        '<div class="io-panel" id="bk-panel" hidden>' +
+          '<textarea id="bk-text" class="io-text" rows="4" placeholder="Tap “Copy backup code” to fill this — or paste a code here and tap “Restore”." aria-label="Backup code"></textarea>' +
+          '<div class="io-actions">' +
+            '<button class="btn btn-primary" type="button" data-act="backup-export">Copy backup code</button>' +
+            '<button class="btn btn-ghost" type="button" data-act="backup-import">Restore from code</button>' +
+            '<span class="io-msg" id="bk-msg"></span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="setup-sec">' +
+        '<span class="setup-lbl">Another trip</span>' +
+        '<p class="setup-hint"><b>Reusing this app for a different trip?</b> Starting fresh keeps your bag list but clears the itinerary, removes destination-specific items and season extras, and unticks everything. Your current trip is archived and can be brought back.</p>' +
+        '<div class="setup-actions">' +
+          '<button class="btn" type="button" data-act="new-trip">Start a new trip</button>' +
+          (arch ? '<button class="btn btn-ghost" type="button" data-act="restore-trip">Restore “' + esc(arch.name) + '”</button>' : '') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function luggageBody(c){
+    var stats = bagStats();
+    var out = tipBlock("luggage") + setupCard();
+    out += '<ul class="cats">';
+    STATE.bags.forEach(function(b){
+      var s = stats[b.id] || { n: 0, d: 0 };
+      out += '<li class="cat" data-bagid="' + esc(b.id) + '">' +
+        '<div class="cat-head">' +
+          '<label class="bagready"><input type="checkbox" data-act="bagready" data-id="' + esc(b.id) + '"' + (b.ready ? " checked" : "") + ' aria-label="Bag packed"><span class="box" aria-hidden="true"></span></label>' +
+          '<div class="cat-titles">' +
+            '<div class="cat-jp">' + esc(ROLE_SHORT[b.role] || "") + '</div>' +
+            '<input class="cat-name" data-field="bagname" data-id="' + esc(b.id) + '" value="' + esc(b.name) + '" placeholder="Bag name" aria-label="Bag name">' +
+            '<input class="bagnote-in" data-field="bagnote" data-id="' + esc(b.id) + '" value="' + esc(b.note || "") + '" placeholder="What goes in it…" aria-label="Bag note">' +
+            '<select class="bagrole" data-field="bagrole" data-id="' + esc(b.id) + '" aria-label="Bag type">' +
+              '<option value="carry"' + (b.role === "carry" ? " selected" : "") + '>' + ROLE_LABEL.carry + '</option>' +
+              '<option value="check"' + (b.role === "check" ? " selected" : "") + '>' + ROLE_LABEL.check + '</option>' +
+              '<option value="wear"' + (b.role === "wear" ? " selected" : "") + '>' + ROLE_LABEL.wear + '</option>' +
+            '</select>' +
+          '</div>' +
+          '<span class="cat-count">' + s.d + '/' + s.n + '</span>' +
+          '<button class="del" type="button" data-act="del-bag" data-id="' + esc(b.id) + '" aria-label="Remove bag" title="Remove bag">✕</button>' +
+        '</div>' +
+      '</li>';
+    });
+    out += '</ul>';
+    out += '<div class="actions"><button class="btn btn-add" type="button" data-act="add-bag">＋ Add a bag</button></div>';
+    out += '<p class="foot"><b>The bags you’re taking.</b> Rename, add or remove them, set each one’s type, and tick it once it’s packed. The count is packed / assigned items. Next: <b>Checklist</b> to tick things off, <b>Packing</b> to see what goes in each bag.</p>';
+    out += newTripBlock();
+    return out;
+  }
+
+  function moveRow(catId, it){
+    return '<li class="item bybag-item' + (it.done ? " done" : "") + '" data-id="' + esc(it.id) + '">' +
+      '<label><input type="checkbox" data-act="toggle" data-cat="' + esc(catId) + '" data-id="' + esc(it.id) + '"' + (it.done ? " checked" : "") + '>' +
+      '<span class="box" aria-hidden="true"></span>' +
+      '<span class="item-text">' + itxt(it.text) + '</span></label>' +
+      '<select class="movesel" data-act="setbag" data-cat="' + esc(catId) + '" data-id="' + esc(it.id) + '" aria-label="Move to another bag" title="Move to another bag">' + bagOptions(it.bag || "") + '</select>' +
+      '<button class="del" type="button" data-act="del-item" data-cat="' + esc(catId) + '" data-id="' + esc(it.id) + '" aria-label="Remove item" title="Remove">✕</button>' +
+      '</li>';
+  }
+
+  function byBagBody(c){
+    var flat = [];
+    STATE.categories.forEach(function(cat){
+      if(cat.tasks) return;
+      cat.items.forEach(function(it){ flat.push({ cat: cat, it: it }); });
+    });
+    var out = tipBlock("packing") + '<ul class="cats">';
+    STATE.bags.forEach(function(b){
+      var mine = flat.filter(function(r){ return r.it.bag === b.id; });
+      var dn = mine.filter(function(r){ return r.it.done; }).length;
+      var pct = mine.length ? Math.round(dn / mine.length * 100) : 0;
+      out += '<li class="cat" data-bagid="' + esc(b.id) + '">' +
+        '<div class="cat-head">' +
+          '<div class="cat-titles">' +
+            '<div class="cat-jp">' + esc(ROLE_SHORT[b.role] || "") + '</div>' +
+            '<span class="cat-namestatic">' + esc(b.name || "Bag") + '</span>' +
+          '</div>' +
+          '<span class="cat-count">' + dn + ' / ' + mine.length + ' packed</span>' +
+        '</div>' +
+        '<div class="bagbar"><div class="bagbar-fill" style="width:' + pct + '%"></div></div>' +
+        (mine.length
+          ? '<ul class="items">' + mine.map(function(r){ return moveRow(r.cat.id, r.it); }).join("") + '</ul>'
+          : '<p class="emptyhint">Nothing assigned to this bag. Set items to it in <b>Checklist</b>, or use ✨ Auto-assign.</p>') +
+      '</li>';
+    });
+    var un = flat.filter(function(r){ return !r.it.bag || !bagById(r.it.bag); });
+    if(un.length){
+      var ud = un.filter(function(r){ return r.it.done; }).length;
+      out += '<li class="cat">' +
+        '<div class="cat-head">' +
+          '<div class="cat-titles"><div class="cat-jp">未定</div><span class="cat-namestatic">Not in a bag</span></div>' +
+          '<span class="cat-count">' + un.length + ' item' + (un.length === 1 ? "" : "s") + '</span>' +
+        '</div>' +
+        '<ul class="items">' + un.map(function(r){ return moveRow(r.cat.id, r.it); }).join("") + '</ul>' +
+      '</li>';
+    }
+    out += '</ul>';
+    out += '<div class="actions">' +
+      '<button class="btn btn-primary" type="button" data-act="autoassign">✨ Auto-assign bags</button>' +
+      (c.done ? '<button class="btn btn-ghost" type="button" data-act="uncheck-all">Uncheck everything</button>' : '') +
+      '</div>' +
+      '<p class="foot">Whatever bag you pick for an item in <b>Checklist</b>, it shows up under that bag here — so you can pack one bag at a time. The small dropdown on a row moves it to another bag. Bars show how much of each bag is packed.</p>';
+    return out;
+  }
+
+  function dow(dateStr){
+    if(!dateStr) return "";
+    var p = dateStr.split("-");
+    if(p.length !== 3) return "";
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return isNaN(d.getTime()) ? "" : DOW[d.getDay()];
+  }
+  function tripDayNum(dateStr){
+    if(!dateStr || !STATE.date) return 0;
+    var a = dateStr.split("-"), b = STATE.date.split("-");
+    if(a.length !== 3 || b.length !== 3) return 0;
+    var da = Date.UTC(+a[0], +a[1] - 1, +a[2]);
+    var db = Date.UTC(+b[0], +b[1] - 1, +b[2]);
+    return Math.round((da - db) / 86400000) + 1;
+  }
+
+  function itinBody(){
+    var days = STATE.itinerary.slice().sort(function(x, y){
+      return (x.date || "9999-99-99").localeCompare(y.date || "9999-99-99");
+    });
+    var out = tipBlock("itin");
+    out += days.length ? '<ul class="cats">' : '<p class="empty">No days yet — add one below, or import an itinerary.</p>';
+    days.forEach(function(day){
+      var num = tripDayNum(day.date), wd = dow(day.date);
+      var tag = (num > 0 ? "DAY " + num : "DAY —") + (wd ? " · " + wd : "");
+      out += '<li class="cat" data-dayid="' + esc(day.id) + '">' +
+        '<div class="cat-head">' +
+          '<div class="cat-titles">' +
+            '<div class="cat-jp">' + esc(tag) + '</div>' +
+            '<input class="cat-name" data-field="daylabel" data-id="' + esc(day.id) + '" value="' + esc(day.label) + '" placeholder="Day summary" aria-label="Day summary">' +
+            '<input class="date-in daydate" type="date" data-field="daydate" data-id="' + esc(day.id) + '" value="' + esc(day.date) + '" aria-label="Date">' +
+          '</div>' +
+          '<span class="cat-count">' + day.entries.length + '</span>' +
+          '<button class="del" type="button" data-act="del-day" data-id="' + esc(day.id) + '" aria-label="Remove day" title="Remove day">✕</button>' +
+        '</div>' +
+        '<ul class="items">' +
+          (day.entries.length
+            ? day.entries.map(function(en){
+                return '<li class="itin-entry" data-id="' + esc(en.id) + '">' +
+                  '<div class="itin-main">' +
+                    (en.time ? '<div class="itin-time">' + esc(en.time) + '</div>' : '') +
+                    '<div class="itin-title">' + esc(en.title) + '</div>' +
+                    (en.note ? '<div class="itin-note">' + esc(en.note) + '</div>' : '') +
+                  '</div>' +
+                  '<button class="del" type="button" data-act="del-stop" data-day="' + esc(day.id) + '" data-id="' + esc(en.id) + '" aria-label="Remove stop" title="Remove">✕</button>' +
+                '</li>';
+              }).join("")
+            : '<li class="emptyhint">No stops yet.</li>') +
+        '</ul>' +
+        '<form class="additem" data-act="add-stop" data-day="' + esc(day.id) + '">' +
+          '<input type="text" placeholder="Add a stop…" autocomplete="off" aria-label="Add a stop">' +
+          '<button class="btn btn-primary" type="submit">Add</button>' +
+        '</form>' +
+      '</li>';
+    });
+    if(days.length) out += '</ul>';
+    out += '<div class="actions">' +
+      '<button class="btn btn-add" type="button" data-act="add-day">＋ Add a day</button>' +
+      '<button class="btn btn-ghost" type="button" data-act="itin-io">Import / export</button>' +
+      (ITIN_DEFAULT.length ? '<button class="btn btn-ghost" type="button" data-act="restore-itin">↺ Restore built-in itinerary</button>' : '') +
+      '</div>' +
+      '<div class="io-panel" id="io-panel" hidden>' +
+        '<p class="io-help">Paste an itinerary below and tap <b>Replace</b>. Format — one day per <code>#</code> line, one stop per <code>-</code> line, <code>|</code> between time · title · note:</p>' +
+        '<pre class="io-eg"># Day: 2026-06-01 | Arrival day\n- 15:25 | Land + clear immigration\n- 17:00 | Hotel check-in\n- 19:00 | Dinner nearby</pre>' +
+        '<textarea id="io-text" class="io-text" rows="8" placeholder="Paste itinerary text here…" aria-label="Itinerary text"></textarea>' +
+        '<div class="io-actions">' +
+          '<button class="btn btn-primary" type="button" data-act="itin-import">Replace itinerary</button>' +
+          '<button class="btn btn-ghost" type="button" data-act="itin-export">Fill with current (to copy)</button>' +
+          '<span class="io-msg" id="io-msg"></span>' +
+        '</div>' +
+      '</div>' +
+      '<p class="foot">Your day-by-day plan. Times are guides; tap ✕ to drop a stop or add your own. Paste a plan with <b>Import / export</b>' + (ITIN_DEFAULT.length ? ', or bring back the built-in one with <b>↺ Restore built-in itinerary</b>' : '') + '.</p>';
+    return out;
+  }
+
+  function render(){
+    var c = counts();
+    var pct = c.total ? Math.round(c.done / c.total * 100) : 0;
+    var cd = countdown();
+    var view = STATE.view;
+    var body = view === "luggage" ? luggageBody(c)
+      : view === "bybag" ? byBagBody(c)
+      : view === "itin" ? itinBody()
+      : listBody(c);
+    var tabs = TABS.map(function(tb){
+      return '<button class="vt' + (view === tb.v ? " on" : "") + '" type="button" data-act="view" data-v="' + tb.v + '">' +
+        '<span class="ic" aria-hidden="true">' + tb.ic + '</span>' +
+        '<span class="k">' + tb.k + '</span><span class="e">' + tb.e + '</span></button>';
+    }).join("");
+    var td = tripDays();
+    var html =
+      '<header class="top"><div class="wrap">' +
+        '<div class="eyebrow">' + esc(STATE.dest || "Trip") + '</div>' +
+        '<input class="title-in" data-field="trip" value="' + esc(STATE.trip) + '" placeholder="Trip name" aria-label="Trip name">' +
+        '<div class="trip-meta">' +
+          '<input class="dest-in" data-field="dest" value="' + esc(STATE.dest) + '" placeholder="Where to?" aria-label="Destination">' +
+          '<span class="date-pair">' +
+            '<input class="date-in" type="date" data-field="date" value="' + esc(STATE.date) + '" aria-label="Trip start date">' +
+            '<span class="date-arrow">–</span>' +
+            '<input class="date-in" type="date" data-field="endDate" value="' + esc(STATE.endDate) + '" aria-label="Trip end date">' +
+          '</span>' +
+        '</div>' +
+        '<div class="trip-sub">' + (cd ? cd + ' · ' : '') + (td ? td + '-day trip · packing quantities ×' + qtyN() : 'Add both dates for auto quantities') + '</div>' +
+        '<div class="prog">' +
+          '<div class="prog-bar"><div class="prog-fill" style="width:' + pct + '%"></div></div>' +
+          '<div class="prog-row">' +
+            '<span class="tally">' + c.done + ' / ' + c.total + ' packed</span>' +
+            '<span class="status" id="status" data-s="' + statusState + '"><i class="dot" aria-hidden="true"></i><span class="txt">' + (LABELS[statusState] || "") + '</span></span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="viewtoggle">' + tabs + '</div>' +
+      '</div></header>' +
+      '<main class="wrap">' + body + '</main>';
+    document.getElementById("root").innerHTML = html;
+    applyFocus();
+  }
+
+  function applyFocus(){
+    if(!focusKey) return;
+    var sel = null;
+    if(focusKey.type === "additem") sel = 'form.additem[data-cat="' + focusKey.id + '"] input';
+    else if(focusKey.type === "catname") sel = 'input.cat-name[data-id="' + focusKey.id + '"]';
+    else if(focusKey.type === "bagname") sel = 'input[data-field="bagname"][data-id="' + focusKey.id + '"]';
+    else if(focusKey.type === "daylabel") sel = 'input[data-field="daylabel"][data-id="' + focusKey.id + '"]';
+    else if(focusKey.type === "addstop") sel = 'form[data-act="add-stop"][data-day="' + focusKey.id + '"] input';
+    else if(focusKey.type === "dest") sel = 'input[data-field="dest"]';
+    var el = sel && document.querySelector(sel);
+    if(el){ el.focus(); if((focusKey.type === "catname" || focusKey.type === "bagname" || focusKey.type === "daylabel" || focusKey.type === "dest") && el.select) el.select(); }
+    focusKey = null;
+  }
+
+  function findCat(id){
+    for(var i = 0; i < STATE.categories.length; i++){
+      if(STATE.categories[i].id === id) return STATE.categories[i];
+    }
+    return null;
+  }
+  function findDay(id){
+    for(var i = 0; i < STATE.itinerary.length; i++){
+      if(STATE.itinerary[i].id === id) return STATE.itinerary[i];
+    }
+    return null;
+  }
+
+  document.addEventListener("click", function(e){
+    if(!e.target || !e.target.closest) return;
+    var t = e.target.closest("[data-act]");
+    if(!t) return;
+    var act = t.getAttribute("data-act");
+
+    if(act === "del-item"){
+      var cat = findCat(t.getAttribute("data-cat")); if(!cat) return;
+      var iid = t.getAttribute("data-id");
+      cat.items = cat.items.filter(function(it){ return it.id !== iid; });
+      render(); touch();
+
+    } else if(act === "del-cat"){
+      var c2 = findCat(t.getAttribute("data-id")); if(!c2) return;
+      var n = c2.items.length;
+      if(n && !window.confirm('Delete "' + (c2.name || "this list") + '" and its ' + n + ' item' + (n > 1 ? "s" : "") + "?")) return;
+      STATE.categories = STATE.categories.filter(function(x){ return x.id !== c2.id; });
+      render(); touch();
+
+    } else if(act === "add-cat"){
+      var nc = { id: uid("cat"), jp: "", name: "", items: [] };
+      STATE.categories.push(nc);
+      focusKey = { type: "catname", id: nc.id };
+      render(); touch();
+      var card = document.querySelector('.cat[data-id="' + nc.id + '"]');
+      if(card && card.scrollIntoView) card.scrollIntoView({ block: "center", behavior: "smooth" });
+
+    } else if(act === "uncheck-all"){
+      if(!window.confirm("Uncheck every item on the list?")) return;
+      STATE.categories.forEach(function(c){ c.items.forEach(function(it){ it.done = false; }); });
+      render(); touch();
+
+    } else if(act === "autoassign"){
+      autoAssign(true);
+      render(); touch();
+
+    } else if(act === "restore-defaults"){
+      var miss = restoreDefaults(true);
+      if(!miss){ window.alert("All of the original items are already on your list — nothing to restore."); return; }
+      if(!window.confirm("Add back " + miss + " original item" + (miss > 1 ? "s" : "") + " you'd removed?\n\nYour own added items, ticks and bag choices stay exactly as they are.")) return;
+      restoreDefaults(false);
+      render(); touch();
+
+    } else if(act === "season"){
+      var sk = t.getAttribute("data-s");
+      if(SEASON_PACKS[sk] && STATE.season !== sk){ STATE.season = sk; render(); touch(); }
+
+    } else if(act === "pack"){
+      var pk = t.getAttribute("data-s");
+      if(SEASON_PACKS[pk]){ togglePack(pk); render(); touch(); }
+
+    } else if(act === "toggle-setup"){
+      setupOpen = !setupOpen;
+      try { localStorage.setItem("jtc:setupOpen", setupOpen ? "1" : "0"); } catch(err){}
+      render();
+
+    } else if(act === "toggle-tips"){
+      STATE.tipsHidden = !STATE.tipsHidden;
+      render(); touch();
+
+    } else if(act === "new-trip"){
+      if(!window.confirm("Start a new trip?\n\n• Itinerary is cleared\n• Destination-specific items and season extras are removed\n• Everything is unticked\n• Your bag list stays\n\nThe current trip is archived on this device (and in version history) and can be brought back.")) return;
+      var nm = window.prompt("Name the new trip / destination.\n\n(Press Cancel to keep your current trip.)", "");
+      if(nm === null) return;
+      newTrip(nm.trim());
+      focusKey = { type: "dest" };
+      render(); touch();
+
+    } else if(act === "restore-trip"){
+      var a = latestArchive();
+      if(!a){ return; }
+      if(!window.confirm('Bring back "' + a.name + '"?\n\nThis replaces the current trip with the archived one.')) return;
+      STATE = normalize(JSON.parse(JSON.stringify(a.state)));
+      render(); touch();
+
+    } else if(act === "restore-itin"){
+      if(!ITIN_DEFAULT.length) return;
+      if(STATE.itinerary.length && !window.confirm("Replace the current itinerary with the built-in one?")) return;
+      restoreItinerary();
+      render(); touch();
+
+    } else if(act === "itin-io"){
+      var pnl = document.getElementById("io-panel");
+      if(pnl) pnl.hidden = !pnl.hidden;
+
+    } else if(act === "backup-open"){
+      var bp = document.getElementById("bk-panel");
+      if(bp) bp.hidden = !bp.hidden;
+
+    } else if(act === "backup-export"){
+      var bt = document.getElementById("bk-text");
+      var bm = document.getElementById("bk-msg");
+      if(bt){
+        var code = "JTC1:" + b64enc(JSON.stringify(STATE));
+        bt.value = code;
+        bt.focus(); bt.select();
+        try {
+          navigator.clipboard.writeText(code).then(function(){ if(bm) bm.textContent = "Copied — paste it somewhere safe."; }, function(){ if(bm) bm.textContent = "Select the code above and copy it."; });
+        } catch(err){ if(bm) bm.textContent = "Select the code above and copy it."; }
+      }
+
+    } else if(act === "backup-import"){
+      var it2 = document.getElementById("bk-text");
+      var im2 = document.getElementById("bk-msg");
+      var raw = it2 ? (it2.value || "").replace(/\s+/g, "") : "";
+      if(raw.indexOf("JTC1:") === 0) raw = raw.slice(5);
+      var obj = null;
+      try { obj = JSON.parse(b64dec(raw)); } catch(e){}
+      if(!obj || !Array.isArray(obj.categories)){ if(im2) im2.textContent = "That doesn’t look like a valid backup code."; return; }
+      if(!window.confirm("Restore from this backup?\n\nEverything on this device — checklist, bags, itinerary, dates — is replaced. Your current data is archived first.")) return;
+      archiveTrip();
+      STATE = normalize(obj);
+      render(); touch();
+
+    } else if(act === "itin-export"){
+      var ta = document.getElementById("io-text");
+      if(ta){
+        ta.value = itineraryToText();
+        ta.focus(); ta.select();
+        var msg = document.getElementById("io-msg");
+        try {
+          navigator.clipboard.writeText(ta.value).then(function(){ if(msg) msg.textContent = "Copied to clipboard"; }, function(){ if(msg) msg.textContent = "Select the text above and copy"; });
+        } catch(err){ if(msg) msg.textContent = "Select the text above and copy"; }
+      }
+
+    } else if(act === "itin-import"){
+      var tin = document.getElementById("io-text");
+      var mi = document.getElementById("io-msg");
+      var parsed = tin ? parseItinerary(tin.value) : [];
+      if(!parsed.length){ if(mi) mi.textContent = "Couldn't read any days — check the format."; return; }
+      var stops = 0; parsed.forEach(function(d){ stops += d.entries.length; });
+      if(!window.confirm("Replace the itinerary with " + parsed.length + " day" + (parsed.length > 1 ? "s" : "") + " / " + stops + " stops from the pasted text?")) return;
+      STATE.itinerary = parsed.map(normDay);
+      render(); touch();
+
+    } else if(act === "view"){
+      var v = t.getAttribute("data-v");
+      if(v !== "luggage" && v !== "bybag" && v !== "itin") v = "list";
+      if(STATE.view === v) return;
+      STATE.view = v;
+      writeLocal();
+      render();
+
+    } else if(act === "add-bag"){
+      var nb = { id: uid("bag"), name: "", note: "", role: "check", ready: false };
+      STATE.bags.push(nb);
+      focusKey = { type: "bagname", id: nb.id };
+      render(); touch();
+
+    } else if(act === "del-bag"){
+      var db = bagById(t.getAttribute("data-id")); if(!db) return;
+      if(!window.confirm('Remove the “' + (db.name || "bag") + '” bag? Its items become unassigned.')) return;
+      STATE.categories.forEach(function(cat){ cat.items.forEach(function(it){ if(it.bag === db.id) it.bag = ""; }); });
+      STATE.bags = STATE.bags.filter(function(x){ return x.id !== db.id; });
+      render(); touch();
+
+    } else if(act === "bagready"){
+      /* handled on change */
+
+    } else if(act === "add-day"){
+      var nd = { id: uid("day"), date: "", label: "", entries: [] };
+      STATE.itinerary.push(nd);
+      focusKey = { type: "daylabel", id: nd.id };
+      render(); touch();
+
+    } else if(act === "del-day"){
+      var dd = findDay(t.getAttribute("data-id")); if(!dd) return;
+      var en = dd.entries.length;
+      if(en && !window.confirm("Remove this day and its " + en + " stop" + (en > 1 ? "s" : "") + "?")) return;
+      STATE.itinerary = STATE.itinerary.filter(function(x){ return x.id !== dd.id; });
+      render(); touch();
+
+    } else if(act === "del-stop"){
+      var sd = findDay(t.getAttribute("data-day")); if(!sd) return;
+      var sid = t.getAttribute("data-id");
+      sd.entries = sd.entries.filter(function(x){ return x.id !== sid; });
+      render(); touch();
+    }
+  });
+
+  document.addEventListener("change", function(e){
+    var el = e.target;
+    if(!el || !el.matches) return;
+    if(el.matches('input[data-act="toggle"]')){
+      var cat = findCat(el.getAttribute("data-cat")); if(!cat) return;
+      var id = el.getAttribute("data-id");
+      cat.items.forEach(function(it){ if(it.id === id) it.done = el.checked; });
+      render(); touch();
+    } else if(el.matches('select[data-act="setbag"]')){
+      var sc = findCat(el.getAttribute("data-cat")); if(!sc) return;
+      var sid = el.getAttribute("data-id");
+      sc.items.forEach(function(it){ if(it.id === sid) it.bag = el.value || ""; });
+      render(); touch();
+    } else if(el.matches('input[data-act="bagready"]')){
+      var rb = bagById(el.getAttribute("data-id"));
+      if(rb){ rb.ready = el.checked; touch(); }
+    } else if(el.matches('select[data-field="bagrole"]')){
+      var gb = bagById(el.getAttribute("data-id"));
+      if(gb){ gb.role = el.value; touch(); }
+    } else if(el.matches('input[data-field="date"]')){
+      STATE.date = el.value || "";
+      render(); touch();
+    } else if(el.matches('input[data-field="endDate"]')){
+      STATE.endDate = el.value || "";
+      render(); touch();
+    } else if(el.matches('input[data-field="daydate"]')){
+      var dcd = findDay(el.getAttribute("data-id"));
+      if(dcd){ dcd.date = el.value || ""; render(); touch(); }
+    }
+  });
+
+  document.addEventListener("input", function(e){
+    var el = e.target;
+    if(!el || !el.matches) return;
+    if(el.matches('input[data-field="trip"]')){
+      STATE.trip = el.value;
+      touch();
+    } else if(el.matches('input[data-field="dest"]')){
+      STATE.dest = el.value;
+      touch();
+    } else if(el.matches('input[data-field="catname"]')){
+      var cat = findCat(el.getAttribute("data-id"));
+      if(cat){ cat.name = el.value; touch(); }
+    } else if(el.matches('input[data-field="bagname"]')){
+      var bn = bagById(el.getAttribute("data-id"));
+      if(bn){ bn.name = el.value; touch(); }
+    } else if(el.matches('input[data-field="bagnote"]')){
+      var bo = bagById(el.getAttribute("data-id"));
+      if(bo){ bo.note = el.value; touch(); }
+    } else if(el.matches('input[data-field="daylabel"]')){
+      var dld = findDay(el.getAttribute("data-id"));
+      if(dld){ dld.label = el.value; touch(); }
+    }
+  });
+
+  document.addEventListener("submit", function(e){
+    var addForm = e.target && e.target.closest ? e.target.closest('form[data-act="add-item"]') : null;
+    if(addForm){
+      e.preventDefault();
+      var input = addForm.querySelector("input");
+      var val = (input.value || "").trim();
+      if(!val){ input.focus(); return; }
+      var cat = findCat(addForm.getAttribute("data-cat")); if(!cat) return;
+      cat.items.push({ id: uid("it"), text: val, done: false, bag: guessBag(val) });
+      focusKey = { type: "additem", id: cat.id };
+      render(); touch();
+      return;
+    }
+    var stopForm = e.target && e.target.closest ? e.target.closest('form[data-act="add-stop"]') : null;
+    if(stopForm){
+      e.preventDefault();
+      var si = stopForm.querySelector("input");
+      var sv = (si.value || "").trim();
+      if(!sv){ si.focus(); return; }
+      var day = findDay(stopForm.getAttribute("data-day")); if(!day) return;
+      day.entries.push({ id: uid("stp"), time: "", title: sv, note: "" });
+      focusKey = { type: "addstop", id: day.id };
+      render(); touch();
+    }
+  });
+
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden" && statusState === "unsaved") flush();
+  });
+  window.addEventListener("pagehide", function(){ if(statusState === "unsaved") flush(); });
+
+  function renderDocument(state){
+    var css = document.getElementById("appcss").textContent;
+    var js = document.getElementById("appjs").textContent;
+    var defEl = document.getElementById("defaults");
+    var defs = defEl ? defEl.textContent.replace(/</g, "\\u003c") : "";
+    var itEl = document.getElementById("itin-default");
+    var itd = itEl ? itEl.textContent.replace(/</g, "\\u003c") : "";
+    var json = JSON.stringify(state).replace(/</g, "\\u003c");
+    return '<!doctype html>\n<html lang="en">\n<head>\n' +
+      '<meta charset="utf-8">\n' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<title>Japan Trip Checklist</title>\n' +
+      '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
+      '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
+      '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">\n' +
+      '<style id="appcss">' + css + '</style>\n' +
+      '</head>\n<body>\n' +
+      '<div id="root"></div>\n' +
+      '<noscript><p style="padding:20px;max-width:560px;margin:0 auto">This checklist needs JavaScript to run.</p></noscript>\n' +
+      (defs ? '<script id="defaults" type="application/json">' + defs + '<\/script>\n' : '') +
+      (itd ? '<script id="itin-default" type="application/json">' + itd + '<\/script>\n' : '') +
+      '<script id="state" type="application/json">' + json + '<\/script>\n' +
+      '<script id="appjs">' + js + '<\/script>\n' +
+      '</body>\n</html>';
+  }
+
+  render();
+
+  try {
+    var sc = sessionStorage.getItem("jtc:scroll");
+    if(sc !== null){ window.scrollTo(0, parseInt(sc, 10) || 0); sessionStorage.removeItem("jtc:scroll"); }
+    if(sessionStorage.getItem("jtc:justsaved")){
+      sessionStorage.removeItem("jtc:justsaved");
+      setStatus("saved");
+      var st = document.getElementById("status");
+      if(st){ st.classList.add("pulse"); setTimeout(function(){ st.classList.remove("pulse"); }, 1000); }
+    }
+  } catch(e){}
+
+  if(window.claude && typeof window.claude.use === "function"){
+    window.claude.use("artifact").then(function(ns){
+      artifactNS = ns; artifactResolved = true;
+      if(!ns && statusState === "unsaved") setStatus("local");
+      else if(ns && statusState === "unsaved") flush();
+    }, function(){
+      artifactResolved = true;
+      if(statusState === "unsaved") setStatus("local");
+    });
+  } else {
+    artifactResolved = true;
+    if(statusState === "unsaved") setStatus("local");
+  }
+})();
+</script>
+</body>
+</html>
