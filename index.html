@@ -947,11 +947,6 @@ body{
           '<span class="io-msg" id="hdr-msg"></span>' +
         '</div>' +
       '</div>' +
-      '<div class="setup-sec">' +
-        '<span class="setup-lbl">Weather cities</span>' +
-        '<p class="setup-hint">Comma-separated cities for the forecast on the <b>Luggage</b> and <b>Itinerary</b> tabs. Leave blank to use your destination and the cities in your itinerary.</p>' +
-        '<input class="sy-in wx-cities-in" data-field="wxcities" value="' + esc(STATE.wxCities || "") + '" placeholder="e.g. Tokyo, Shimoda, Yokohama, Kamakura, Seoul" aria-label="Weather cities">' +
-      '</div>' +
       '<div class="setup-actions">' +
         '<button class="btn btn-ghost" type="button" data-act="toggle-tips">' + (STATE.tipsHidden ? "Show travel tips" : "Hide travel tips") + '</button>' +
       '</div>' +
@@ -1844,11 +1839,12 @@ body{
       return this.key(first);
     },
     neededCities: function(){
-      var set = {}, add = function(s){ var k = WX.key(s); if(k) set[k] = 1; };
-      add(STATE.dest);
-      (STATE.wxCities || "").split(/[,\n;]+/).forEach(add);
+      var set = {}, order = [], add = function(s){ var k = WX.key(s); if(k && !set[k]){ set[k] = 1; order.push(k); } };
+      var listed = (STATE.wxCities || "").split(/[,\n;]+/).map(function(s){ return s.trim(); }).filter(Boolean);
+      listed.forEach(add);
+      if(!listed.length) add(STATE.dest);
       (STATE.itinerary || []).forEach(function(d){ add(WX.cityForDay(d)); });
-      return Object.keys(set);
+      return order;
     },
     init: function(){
       if(!this.can()) return;
@@ -1891,7 +1887,11 @@ body{
           });
       }).then(null, function(){ self.data.fc[c] = { err: true, ts: Date.now() }; self.save(); }).then(function(){
         self.pending--;
-        if(self.pending <= 0){ self.pending = 0; render(); }
+        if(self.pending <= 0){
+          self.pending = 0;
+          var ae = document.activeElement;
+          if(!ae || !/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) render();
+        }
       });
     },
     forDay: function(day){
@@ -1944,32 +1944,30 @@ body{
     },
     panel: function(){
       if(!this.can()) return "";
-      var cities = this.neededCities().filter(function(c){ var f = WX.data.fc[c]; return f && !f.err; });
-      if(!cities.length){
-        return this.pending > 0
-          ? '<div class="wxpanel"><span class="setup-lbl">Weather where you’re going</span><p class="wx-foot">Loading forecast…</p></div>'
-          : "";
-      }
+      var need = this.neededCities();
+      if(!need.length) return "";
       var t = new Date();
       var td = t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2);
-      var rows = cities.slice(0, 8).map(function(c){
-        var fc = WX.data.fc[c], dates = Object.keys(fc.days).sort();
+      var tc = function(s){ return s.replace(/\b\w/g, function(m){ return m.toUpperCase(); }); };
+      var rows = need.slice(0, 10).map(function(c){
+        var fc = WX.data.fc[c];
+        var nm = (WX.data.geo[c] && WX.data.geo[c].name) || tc(c);
+        if(!fc) return '<div class="wx-city"><div class="wx-city-top"><b>' + esc(nm) + '</b> <span class="wx-now">loading…</span></div></div>';
+        if(fc.err) return '<div class="wx-city"><div class="wx-city-top"><b>' + esc(nm) + '</b> <span class="wx-now">— no forecast for that name</span></div></div>';
+        var dates = Object.keys(fc.days).sort();
         var d = dates.filter(function(x){ return x >= td; })[0] || dates[0];
         var x = fc.days[d], w = wmo(x.code);
-        var nm = (WX.data.geo[c] && WX.data.geo[c].name) || c.replace(/\b\w/g, function(m){ return m.toUpperCase(); });
         return '<div class="wx-city">' +
           '<div class="wx-city-top"><span class="wx-ic">' + w.i + '</span><b>' + esc(nm) + '</b> ' +
           '<span class="wx-now">' + WX.cv(x.mx) + "° / " + WX.cv(x.mn) + "°" + (x.pop != null ? " · " + x.pop + "%" : "") + '</span></div>' +
           WX.spark(fc) + '</div>';
       }).join("");
-      var sparse = this.neededCities().length <= 1;
       return '<div class="wxpanel">' +
         '<div class="wx-head"><span class="setup-lbl">Weather where you’re going</span>' +
         '<button class="wx-unit" type="button" data-act="wx-unit" aria-label="Toggle temperature unit">' + (this.unit() === "f" ? "°F" : "°C") + '</button></div>' +
+        '<input class="sy-in wx-cities-in" data-field="wxcities" value="' + esc(STATE.wxCities || "") + '" placeholder="Cities, comma-separated — e.g. Tokyo, Shimoda, Yokohama, Kamakura, Seoul" aria-label="Weather cities" autocomplete="off" spellcheck="false">' +
         rows +
-        '<p class="wx-foot">' +
-        (sparse ? 'List each stop in <b>準備 Trip setup → Weather cities</b> to see them all. ' : '') +
-        'Live 16-day forecast (Open-Meteo), ' + this.ulabel() + '. Warm line = daytime high, cool line = overnight low; dotted mark = today. Itinerary days beyond the window show the seasonal average.</p></div>';
+        '<p class="wx-foot">Type your stops above (or import your itinerary — cities are picked up from it too). Live 16-day forecast (Open-Meteo), ' + this.ulabel() + '. Warm line = high, cool line = low; dotted mark = today.</p></div>';
     }
   };
 
