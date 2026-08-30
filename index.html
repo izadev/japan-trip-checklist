@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <title>Trip Checklist</title>
 <style id="appcss">
 *,*::before,*::after{box-sizing:border-box}
@@ -288,6 +289,14 @@ body{
 .io-text:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
 .io-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
 .io-msg{font-size:12px;color:var(--muted)}
+.io-file{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.io-filelbl{display:block;font-size:12px;font-weight:600;color:var(--ink)}
+.io-filelbl input{display:block;margin-top:6px;font:inherit;font-size:12px;color:var(--muted);max-width:100%}
+.io-file .io-help{margin-top:6px}
+.sy-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sy-in{flex:1 1 160px;min-width:0;font:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.sy-in:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+.sy-badge{font-size:12px;font-weight:600;color:var(--indigo);background:var(--indigo-soft);border-radius:99px;padding:5px 11px}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (min-width:600px){.title-in{font-size:28px}}
@@ -311,6 +320,10 @@ body{
   var STORE_KEY = "jtc:state:v1";
   var SCHEMA = 5;
   var SAVE_DELAY = 6000;
+  /* Cross-device sync API. Set to your own subdomain if you self-host the server
+     in /server (Express + mssql on Plesk/IISNode). Leave "" to disable sync. */
+  var SYNC_BASE = "https://trip.naviza.us";
+  var SYNC_KEY = "jtc:sync:v1";
   var LABELS = {
     saved: "Saved",
     saving: "Saving…",
@@ -685,6 +698,7 @@ body{
   function touch(){
     STATE.updatedAt = Date.now();
     writeLocal();
+    if(typeof SYNC !== "undefined" && SYNC.on()) SYNC.schedule();
     if(readOnly){ setStatus("readonly"); return; }
     setStatus("unsaved");
     if(saveTimer) clearTimeout(saveTimer);
@@ -886,9 +900,34 @@ body{
   function b64enc(s){ try { return btoa(unescape(encodeURIComponent(s))); } catch(e){ return ""; } }
   function b64dec(s){ try { return decodeURIComponent(escape(atob(s))); } catch(e){ return ""; } }
 
+  function syncSection(){
+    if(!SYNC_BASE) return "";
+    var head = '<div class="setup-sec">' +
+      '<span class="setup-lbl">Sync across your devices</span>' +
+      '<p class="setup-hint"><b>Keep the same checklist on your phone and laptop.</b> Choose a trip code your group shares, plus your own name. Enter the same two on any device and your list follows you there. Each person&rsquo;s list stays separate.</p>';
+    if(SYNC.on()){
+      return head +
+        '<div class="setup-actions">' +
+          '<span class="sy-badge">● ' + esc(SYNC.cfg.person) + ' · ' + esc(SYNC.cfg.trip) + '</span>' +
+          '<button class="btn btn-ghost" type="button" data-act="sync-off">Stop syncing</button>' +
+        '</div>' +
+        '<div class="io-msg" id="sy-msg">' + esc(SYNC.lastMsg || "Synced ✓") + '</div>' +
+      '</div>';
+    }
+    return head +
+      '<div class="sy-form">' +
+        '<input id="sy-trip" class="sy-in" placeholder="Trip code (e.g. japan-2026)" aria-label="Trip code" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+        '<input id="sy-name" class="sy-in" placeholder="Your name" aria-label="Your name" autocomplete="off">' +
+        '<button class="btn btn-primary" type="button" data-act="sync-on">Connect</button>' +
+      '</div>' +
+      '<div class="io-msg" id="sy-msg">' + esc(SYNC.lastMsg || "") + '</div>' +
+    '</div>';
+  }
+
   function newTripBlock(){
     var arch = latestArchive();
     return '<div class="newtrip">' +
+      syncSection() +
       '<div class="setup-sec">' +
         '<span class="setup-lbl">Back up &amp; restore</span>' +
         '<p class="setup-hint"><b>Save or move this checklist.</b> Export copies everything — checklist, bags, itinerary, dates — to a code. Restore pastes it back: onto another device, or after an app update that reset your data.</p>' +
@@ -1069,6 +1108,12 @@ body{
           '<button class="btn btn-ghost" type="button" data-act="itin-export">Fill with current (to copy)</button>' +
           '<span class="io-msg" id="io-msg"></span>' +
         '</div>' +
+        '<div class="io-file">' +
+          '<label class="io-filelbl">Or import a spreadsheet ' +
+            '<input type="file" id="io-xls" accept=".xlsx,.xls,.csv" data-act="itin-file">' +
+          '</label>' +
+          '<p class="io-help">One stop per row, with column headers <code>Date</code> · <code>Time</code> · <code>Title</code> · <code>Note</code>. Accepts <code>.xlsx</code>, <code>.xls</code> or <code>.csv</code>.</p>' +
+        '</div>' +
       '</div>' +
       '<p class="foot">Your day-by-day plan. Times are guides; tap ✕ to drop a stop or add your own. Paste a plan with <b>Import / export</b>' + (ITIN_DEFAULT.length ? ', or bring back the built-in one with <b>↺ Restore built-in itinerary</b>' : '') + '.</p>';
     return out;
@@ -1228,6 +1273,15 @@ body{
       var pnl = document.getElementById("io-panel");
       if(pnl) pnl.hidden = !pnl.hidden;
 
+    } else if(act === "sync-on"){
+      var syt = document.getElementById("sy-trip");
+      var syn = document.getElementById("sy-name");
+      SYNC.connect(syt ? syt.value : "", syn ? syn.value : "");
+
+    } else if(act === "sync-off"){
+      if(!window.confirm("Stop syncing on this device?\n\nYour checklist stays here, but changes won't be shared with your other devices until you connect again.")) return;
+      SYNC.disconnect();
+
     } else if(act === "backup-open"){
       var bp = document.getElementById("bk-panel");
       if(bp) bp.hidden = !bp.hidden;
@@ -1351,6 +1405,33 @@ body{
     } else if(el.matches('input[data-field="daydate"]')){
       var dcd = findDay(el.getAttribute("data-id"));
       if(dcd){ dcd.date = el.value || ""; render(); touch(); }
+    } else if(el.matches('input[data-act="itin-file"]')){
+      var f = el.files && el.files[0];
+      var xm = document.getElementById("io-msg");
+      if(!f) return;
+      if(typeof XLSX === "undefined"){
+        if(xm) xm.textContent = "Spreadsheet reader still loading — try again in a moment.";
+        el.value = ""; return;
+      }
+      if(xm) xm.textContent = "Reading “" + f.name + "”…";
+      var rdr = new FileReader();
+      rdr.onload = function(ev){
+        var days;
+        try { days = sheetToItinerary(ev.target.result); }
+        catch(err){ if(xm) xm.textContent = "Couldn't read that file."; el.value = ""; return; }
+        if(!days.length){
+          if(xm) xm.textContent = "No rows found. Need column headers Date / Time / Title / Note.";
+          el.value = ""; return;
+        }
+        var st = 0; days.forEach(function(d){ st += d.entries.length; });
+        if(window.confirm("Replace the itinerary with " + days.length + " day" + (days.length > 1 ? "s" : "") + " / " + st + " stop" + (st > 1 ? "s" : "") + " from “" + f.name + "”?")){
+          STATE.itinerary = days.map(normDay);
+          render(); touch();
+        }
+        el.value = "";
+      };
+      rdr.onerror = function(){ if(xm) xm.textContent = "Couldn't read that file."; el.value = ""; };
+      rdr.readAsArrayBuffer(f);
     }
   });
 
@@ -1409,6 +1490,161 @@ body{
   });
   window.addEventListener("pagehide", function(){ if(statusState === "unsaved") flush(); });
 
+  // ---- spreadsheet -> itinerary ----
+  function sheetToItinerary(buf){
+    if(typeof XLSX === "undefined") throw new Error("XLSX not loaded");
+    var wb = XLSX.read(buf, { type: "array", cellDates: true });
+    var ws = wb.Sheets[wb.SheetNames[0]];
+    var rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+    function pick(obj, names){
+      for(var k in obj){
+        if(!obj.hasOwnProperty(k)) continue;
+        var kk = String(k).trim().toLowerCase();
+        for(var i = 0; i < names.length; i++){ if(kk === names[i]) return obj[k]; }
+      }
+      return "";
+    }
+    function toISO(v){
+      if(v == null || v === "") return "";
+      if(v instanceof Date && !isNaN(v.getTime())){
+        return v.getFullYear() + "-" + ("0" + (v.getMonth() + 1)).slice(-2) + "-" + ("0" + v.getDate()).slice(-2);
+      }
+      if(typeof v === "number" && v > 20000 && v < 90000){
+        var d = new Date(Math.round((v - 25569) * 86400000));
+        return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2);
+      }
+      return normDate(String(v));
+    }
+    var byKey = {}, order = [];
+    rows.forEach(function(r){
+      var date = toISO(pick(r, ["date", "day", "when"]));
+      var time = String(pick(r, ["time", "start", "hour", "when time"]) || "").trim();
+      var title = String(pick(r, ["title", "activity", "stop", "event", "what", "place", "description", "item"]) || "").trim();
+      var note = String(pick(r, ["note", "notes", "detail", "details", "comment", "comments", "info"]) || "").trim();
+      var label = String(pick(r, ["label", "summary", "heading", "day label"]) || "").trim();
+      if(!title && !note && !time && !label) return;
+      var key = date || ("_" + order.length);
+      if(!byKey[key]){ byKey[key] = { id: uid("day"), date: date, label: label, entries: [] }; order.push(key); }
+      if(label && !byKey[key].label) byKey[key].label = label;
+      if(!title && time){ title = time; time = ""; }
+      if(title || note) byKey[key].entries.push({ id: uid("stp"), time: time, title: title, note: note });
+    });
+    return order.map(function(k){ return byKey[k]; }).filter(function(d){ return d.entries.length; });
+  }
+
+  // ---- cross-device sync (optional; needs SYNC_BASE + the /server API) ----
+  var SYNC = {
+    cfg: null, timer: null, pollTimer: null, busy: false, lastMsg: "",
+    load: function(){
+      try { this.cfg = JSON.parse(localStorage.getItem(SYNC_KEY) || "null"); } catch(e){ this.cfg = null; }
+      if(this.cfg && (!this.cfg.trip || !this.cfg.person)) this.cfg = null;
+    },
+    save: function(){ try { localStorage.setItem(SYNC_KEY, JSON.stringify(this.cfg)); } catch(e){} },
+    on: function(){ return !!(SYNC_BASE && this.cfg && this.cfg.trip && this.cfg.person); },
+    can: function(){ return !!SYNC_BASE && typeof fetch === "function"; },
+    api: function(path){ return SYNC_BASE.replace(/\/+$/, "") + path; },
+    setMsg: function(m){
+      this.lastMsg = m;
+      var el = document.getElementById("sy-msg");
+      if(el) el.textContent = m;
+    },
+    connect: function(trip, person){
+      trip = String(trip || "").trim().toLowerCase().replace(/[^a-z0-9 _-]/g, "").slice(0, 64);
+      person = String(person || "").trim().replace(/[^A-Za-z0-9 _-]/g, "").slice(0, 64);
+      if(!trip || !person){ this.setMsg("Enter a trip code and your name."); return; }
+      if(!this.can()){ this.setMsg("Sync isn't available here."); return; }
+      this.cfg = { trip: trip, person: person };
+      this.save();
+      this.setMsg("Connecting…");
+      var self = this;
+      this.pull(true).then(function(){ self.startPoll(); render(); });
+    },
+    disconnect: function(){
+      this.cfg = null; this.save();
+      if(this.pollTimer){ clearInterval(this.pollTimer); this.pollTimer = null; }
+      if(this.timer){ clearTimeout(this.timer); this.timer = null; }
+      this.lastMsg = "";
+      render();
+    },
+    schedule: function(){
+      if(!this.on() || !this.can()) return;
+      if(this.timer) clearTimeout(this.timer);
+      var self = this;
+      this.timer = setTimeout(function(){ self.push(); }, 2500);
+      this.setMsg("Saving…");
+    },
+    push: function(){
+      if(!this.on() || !this.can() || this.busy) return;
+      this.busy = true;
+      var self = this, cfg = this.cfg, sentAt = STATE.updatedAt || Date.now();
+      fetch(this.api("/api/state"), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ trip: cfg.trip, person: cfg.person, state: STATE, updated: sentAt })
+      }).then(function(r){
+        return r.json().then(function(j){ return { status: r.status, body: j }; }, function(){ return { status: r.status, body: null }; });
+      }).then(function(res){
+        self.busy = false;
+        if(res.status === 200){ self.setMsg("Synced ✓"); return; }
+        if(res.status === 409 && res.body && res.body.state){
+          STATE = normalize(res.body.state);
+          writeLocal();
+          self.setMsg("Updated from another device ✓");
+          render();
+          return;
+        }
+        self.retry("Sync error — will retry.");
+      }, function(){
+        self.busy = false;
+        self.retry("Offline — will retry.");
+      });
+    },
+    retry: function(msg){
+      this.setMsg(msg);
+      if(this.timer) clearTimeout(this.timer);
+      var self = this;
+      this.timer = setTimeout(function(){ self.push(); }, 8000);
+    },
+    pull: function(initial){
+      if(!this.on() || !this.can()){ return Promise.resolve(); }
+      var self = this, cfg = this.cfg;
+      return fetch(this.api("/api/state?trip=" + encodeURIComponent(cfg.trip) + "&person=" + encodeURIComponent(cfg.person)))
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          var srv = j && j.state && typeof j.state === "object" ? j.state : null;
+          var srvUpd = Number(j && j.updated) || 0;
+          var locUpd = Number(STATE.updatedAt) || 0;
+          if(srv && srvUpd > locUpd){
+            STATE = normalize(srv);
+            writeLocal();
+            self.setMsg("Loaded from sync ✓");
+            render();
+          } else if(initial && (!srv || srvUpd < locUpd)){
+            self.push();
+          } else {
+            self.setMsg("Synced ✓");
+          }
+        }, function(){
+          self.setMsg("Offline — not synced.");
+        });
+    },
+    startPoll: function(){
+      var self = this;
+      if(this.pollTimer) clearInterval(this.pollTimer);
+      this.pollTimer = setInterval(function(){
+        if(document.visibilityState === "visible" && self.on() && !self.busy && statusState !== "unsaved") self.pull(false);
+      }, 20000);
+    },
+    init: function(){
+      this.load();
+      if(this.on() && this.can()){
+        this.setMsg("Connecting…");
+        var self = this;
+        this.pull(true).then(function(){ self.startPoll(); });
+      }
+    }
+  };
+
   function renderDocument(state){
     var css = document.getElementById("appcss").textContent;
     var js = document.getElementById("appjs").textContent;
@@ -1424,6 +1660,7 @@ body{
       '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
       '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
       '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">\n' +
+      '<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer><\/script>\n' +
       '<style id="appcss">' + css + '</style>\n' +
       '</head>\n<body>\n' +
       '<div id="root"></div>\n' +
@@ -1447,6 +1684,8 @@ body{
       if(st){ st.classList.add("pulse"); setTimeout(function(){ st.classList.remove("pulse"); }, 1000); }
     }
   } catch(e){}
+
+  SYNC.init();
 
   if(window.claude && typeof window.claude.use === "function"){
     window.claude.use("artifact").then(function(ns){
