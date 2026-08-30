@@ -320,9 +320,9 @@ body{
   var STORE_KEY = "jtc:state:v1";
   var SCHEMA = 5;
   var SAVE_DELAY = 6000;
-  /* Cross-device sync API. Set to your own subdomain if you self-host the server
-     in /server (Express + mssql on Plesk/IISNode). Leave "" to disable sync. */
-  var SYNC_BASE = "https://trip.naviza.us";
+  /* Cross-device sync API. Runs inside the naviza.us iisnode site (see
+     /server/tripsync.cjs). Leave "" to disable sync. */
+  var SYNC_BASE = "https://naviza.us/tripsync";
   var SYNC_KEY = "jtc:sync:v1";
   var LABELS = {
     saved: "Saved",
@@ -1491,19 +1491,14 @@ body{
   window.addEventListener("pagehide", function(){ if(statusState === "unsaved") flush(); });
 
   // ---- spreadsheet -> itinerary ----
+  // Handles two shapes, tried across every sheet in the workbook:
+  //  1. one stop per row, header row with Date / Time / Title / Note (or aliases)
+  //  2. a grid: a row of dates across the top, each column below it a day,
+  //     each non-empty cell one or more "TIME: Title / note" lines
   function sheetToItinerary(buf){
     if(typeof XLSX === "undefined") throw new Error("XLSX not loaded");
     var wb = XLSX.read(buf, { type: "array", cellDates: true });
-    var ws = wb.Sheets[wb.SheetNames[0]];
-    var rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
-    function pick(obj, names){
-      for(var k in obj){
-        if(!obj.hasOwnProperty(k)) continue;
-        var kk = String(k).trim().toLowerCase();
-        for(var i = 0; i < names.length; i++){ if(kk === names[i]) return obj[k]; }
-      }
-      return "";
-    }
+
     function toISO(v){
       if(v == null || v === "") return "";
       if(v instanceof Date && !isNaN(v.getTime())){
@@ -1515,21 +1510,86 @@ body{
       }
       return normDate(String(v));
     }
-    var byKey = {}, order = [];
-    rows.forEach(function(r){
-      var date = toISO(pick(r, ["date", "day", "when"]));
-      var time = String(pick(r, ["time", "start", "hour", "when time"]) || "").trim();
-      var title = String(pick(r, ["title", "activity", "stop", "event", "what", "place", "description", "item"]) || "").trim();
-      var note = String(pick(r, ["note", "notes", "detail", "details", "comment", "comments", "info"]) || "").trim();
-      var label = String(pick(r, ["label", "summary", "heading", "day label"]) || "").trim();
-      if(!title && !note && !time && !label) return;
-      var key = date || ("_" + order.length);
-      if(!byKey[key]){ byKey[key] = { id: uid("day"), date: date, label: label, entries: [] }; order.push(key); }
-      if(label && !byKey[key].label) byKey[key].label = label;
-      if(!title && time){ title = time; time = ""; }
-      if(title || note) byKey[key].entries.push({ id: uid("stp"), time: time, title: title, note: note });
+    var TIMEHEAD = /^\s*(~?\d{1,2}(?::\d{2})?\s*(?:am|pm)?(?:\s*[–—-]\s*\d{1,2}(?::\d{2})?\s*(?:am|pm)?)?\+?)\s*[:\-–—]\s*(\S.*)$/i;
+    function cellToStops(txt){
+      var lines = String(txt).replace(/\r/g, "").split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+      if(!lines.length) return [];
+      if(!lines.some(function(l){ return TIMEHEAD.test(l); })){
+        return [{ time: "", title: lines[0], note: lines.slice(1).join(" · ") }];
+      }
+      var stops = [], cur = null;
+      lines.forEach(function(l){
+        var m = l.match(TIMEHEAD);
+        if(m){ cur = { time: m[1].trim().replace(/\s+/g, ""), title: m[2].trim(), note: "" }; stops.push(cur); }
+        else if(cur){ cur.note = cur.note ? cur.note + " · " + l : l; }
+        else { cur = { time: "", title: l, note: "" }; stops.push(cur); }
+      });
+      return stops;
+    }
+    function total(days){ return days.reduce(function(s, d){ return s + d.entries.length; }, 0); }
+
+    function rowBased(ws){
+      var rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+      function pick(obj, names){
+        for(var k in obj){
+          if(!obj.hasOwnProperty(k)) continue;
+          var kk = String(k).trim().toLowerCase();
+          for(var i = 0; i < names.length; i++){ if(kk === names[i]) return obj[k]; }
+        }
+        return "";
+      }
+      var byKey = {}, order = [];
+      rows.forEach(function(r){
+        var date = toISO(pick(r, ["date", "day", "when"]));
+        var time = String(pick(r, ["time", "start", "hour", "when time"]) || "").trim();
+        var title = String(pick(r, ["title", "activity", "stop", "event", "what", "place", "description", "item"]) || "").trim();
+        var note = String(pick(r, ["note", "notes", "detail", "details", "comment", "comments", "info"]) || "").trim();
+        var label = String(pick(r, ["label", "summary", "heading", "day label"]) || "").trim();
+        if(!title && !note && !time && !label) return;
+        var key = date || ("_" + order.length);
+        if(!byKey[key]){ byKey[key] = { id: uid("day"), date: date, label: label, entries: [] }; order.push(key); }
+        if(label && !byKey[key].label) byKey[key].label = label;
+        if(!title && time){ title = time; time = ""; }
+        if(title || note) byKey[key].entries.push({ id: uid("stp"), time: time, title: title, note: note });
+      });
+      return order.map(function(k){ return byKey[k]; }).filter(function(d){ return d.entries.length; });
+    }
+
+    function gridBased(ws){
+      var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+      var found = null;
+      for(var hr = 0; hr < Math.min(aoa.length, 6) && !found; hr++){
+        var row = aoa[hr] || [], cols = [];
+        for(var c = 0; c < Math.min(row.length, 60); c++){
+          var iso = toISO(row[c]);
+          if(iso) cols.push({ c: c, date: iso });
+        }
+        if(cols.length >= 3) found = { hr: hr, cols: cols };
+      }
+      if(!found) return [];
+      var days = found.cols.map(function(cd){
+        var day = { id: uid("day"), date: cd.date, label: "", entries: [] };
+        for(var r = found.hr + 1; r < Math.min(aoa.length, found.hr + 400); r++){
+          var v = aoa[r] ? aoa[r][cd.c] : "";
+          if(v == null || String(v).trim() === "") continue;
+          cellToStops(v).forEach(function(s){
+            if(s.title || s.note) day.entries.push({ id: uid("stp"), time: s.time, title: s.title, note: s.note });
+          });
+        }
+        return day;
+      });
+      return days.filter(function(d){ return d.entries.length; });
+    }
+
+    var names = wb.SheetNames || [], cands = [];
+    names.forEach(function(nm){
+      var ws = wb.Sheets[nm];
+      if(!ws) return;
+      var a = rowBased(ws); if(total(a) >= 2) cands.push(a);
+      var b = gridBased(ws); if(total(b) >= 2) cands.push(b);
     });
-    return order.map(function(k){ return byKey[k]; }).filter(function(d){ return d.entries.length; });
+    cands.sort(function(x, y){ return total(y) - total(x); });
+    return cands[0] || [];
   }
 
   // ---- cross-device sync (optional; needs SYNC_BASE + the /server API) ----
