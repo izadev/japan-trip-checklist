@@ -310,10 +310,22 @@ body{
 .howto{font-size:12px;color:var(--muted);line-height:1.7;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--indigo);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px}
 .howto b{color:var(--ink);font-weight:700}
 .wxpanel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px}
-.wx-city{font-size:13px;color:var(--ink);margin-top:6px}
-.wx-city b{font-weight:700}
-.wx-foot{font-size:11px;color:var(--faint);line-height:1.5;margin-top:9px}
+.wx-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wx-unit{font:inherit;font-size:12px;font-weight:700;color:var(--indigo);background:var(--indigo-soft);border:0;border-radius:99px;padding:4px 12px;cursor:pointer}
+.wx-unit:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.wx-city{margin-top:12px}
+.wx-city-top{font-size:13px;color:var(--ink)}
+.wx-city-top b{font-weight:700}
+.wx-now{color:var(--muted)}
+.wx-cities-in{width:100%}
+.wx-foot{font-size:11px;color:var(--faint);line-height:1.5;margin-top:10px}
 .wx-ic{margin-right:5px}
+.wx-spark{width:100%;height:44px;display:block;margin-top:5px;overflow:visible}
+.wx-hi{fill:none;stroke:#e0713a;stroke-width:1.6;stroke-linejoin:round}
+.wx-lo{fill:none;stroke:#4f86e6;stroke-width:1.6;stroke-linejoin:round}
+.wx-band{fill:var(--indigo-soft);opacity:.55;stroke:none}
+.wx-today{stroke:var(--faint);stroke-width:1;stroke-dasharray:2 2}
+.wx-ax{fill:var(--faint);font-size:9px;font-family:var(--font-sans)}
 .wx{font-size:12px;color:var(--muted);margin:3px 0 2px}
 .wx.normal{font-style:italic;opacity:.9}
 
@@ -329,7 +341,7 @@ body{
 {"categories":[{"id":"cat-doc","jp":"書類・お金","name":"Documents & Money","tasks":false,"items":[{"id":"doc1","text":"Passport — valid 6+ months"},{"id":"doc2","text":"Visa / entry requirements checked"},{"id":"doc3","text":"Flight confirmations (printed + offline)"},{"id":"doc4","text":"Travel insurance policy"},{"id":"doc5","text":"Local currency cash"},{"id":"doc6","text":"Cards that work abroad + notify bank"},{"id":"doc7","text":"Photos of passport, cards, insurance"},{"id":"doc8","text":"Accommodation confirmations"},{"id":"doc9","text":"Rail passes / transit tickets booked"},{"id":"doc10","text":"Rental car booking + International Driving Permit"},{"id":"doc11","text":"Transit card set up in phone wallet"},{"id":"doc12","text":"Emergency contacts + embassy details"}]},{"id":"cat-tech","jp":"電子機器","name":"Tech & Electronics","tasks":false,"items":[{"id":"tec1","text":"Phone + charger"},{"id":"tec2","text":"Laptop / tablet + charger"},{"id":"tec3","text":"Power bank (carry-on only)"},{"id":"tec4","text":"Plug adapter for the country"},{"id":"tec5","text":"eSIM or local SIM sorted"},{"id":"tec6","text":"Disable home-carrier roaming"},{"id":"tec7","text":"Headphones"},{"id":"tec8","text":"Camera, spare battery, SD cards"},{"id":"tec9","text":"All charging cables"}]},{"id":"cat-cloth","jp":"服・くつ","name":"Clothing & Shoes","tasks":false,"items":[{"id":"clo1","text":"Comfortable walking shoes (wear the bulky pair)"},{"id":"clo2","text":"Second pair of shoes"},{"id":"clo9","text":"T-shirts / tops ×{q}"},{"id":"clo10","text":"Trousers / shorts ×2–3"},{"id":"clo8","text":"Underwear ×{q}"},{"id":"clo3","text":"Socks ×{q} (no holes)"},{"id":"clo4","text":"Light jacket + one warm layer"},{"id":"clo5","text":"Compact umbrella or rain shell"},{"id":"clo6","text":"Sleepwear"},{"id":"clo7","text":"One smart outfit"}]},{"id":"cat-toil","jp":"洗面用具・薬","name":"Toiletries & Health","tasks":false,"items":[{"id":"toi1","text":"Toothbrush & toothpaste"},{"id":"toi2","text":"Deodorant"},{"id":"toi3","text":"Prescription meds + copy of prescription"},{"id":"toi4","text":"Painkillers & motion-sickness tablets"},{"id":"toi5","text":"Plasters / small first-aid kit"},{"id":"toi6","text":"Hand sanitiser & tissues"},{"id":"toi7","text":"Sunscreen"}]},{"id":"cat-day","jp":"お出かけバッグ","name":"Day Bag","tasks":false,"items":[{"id":"day1","text":"Foldable daypack or tote"},{"id":"day2","text":"Reusable water bottle"},{"id":"day3","text":"Handkerchief / small towel"},{"id":"day4","text":"Coin purse"},{"id":"day5","text":"Offline maps + translation app"},{"id":"day6","text":"Snacks for travel days"}]},{"id":"cat-extra","jp":"その他","name":"Extras","tasks":false,"items":[{"id":"ext1","text":"Packing cubes"},{"id":"ext2","text":"Foldable spare bag for the trip home"},{"id":"ext3","text":"Luggage tags with contact info"},{"id":"ext4","text":"Ziplock / laundry bags"}]},{"id":"cat-before","jp":"出発前","name":"Before You Leave","tasks":true,"items":[{"id":"bef1","text":"Check passport expiry for everyone travelling"},{"id":"bef2","text":"Notify bank & card companies"},{"id":"bef3","text":"Order / get local currency"},{"id":"bef4","text":"Book long-distance transport"},{"id":"bef5","text":"Book activities / tickets in advance"},{"id":"bef6","text":"Book / confirm rental car"},{"id":"bef7","text":"Online check-in (24h before each flight)"},{"id":"bef8","text":"Confirm airline baggage allowance"},{"id":"bef9","text":"Arrange airport parking / transfer"},{"id":"bef10","text":"Hold mail / deliveries"},{"id":"bef11","text":"Arrange home / pet / plant care"},{"id":"bef12","text":"Back up documents to the cloud"},{"id":"bef13","text":"Prep phone (unlock / roaming / eSIM)"}]}]}
 </script>
 <script id="state" type="application/json">
-{"trip":"My trip","dest":"","date":"","endDate":"","season":"shoulder","tipsHidden":false,"headerPhoto":"","v":5,"view":"luggage","updatedAt":1788000000000,"bags":[{"id":"bag-backpack","name":"Backpack","note":"Laptop, electronics, documents, valuables, day stuff","role":"carry","ready":false},{"id":"bag-suitcase","name":"Suitcase","note":"Main clothing bag","role":"check","ready":false},{"id":"bag-carry","name":"Carry-on","note":"One change of clothes + essentials","role":"carry","ready":false},{"id":"bag-wear","name":"Wear on plane","note":"Bulky shoes + jacket, worn through the airport","role":"wear","ready":false}],"categories":[{"id":"cat-doc","jp":"書類・お金","name":"Documents & Money","tasks":false,"items":[{"id":"doc1","text":"Passport — valid 6+ months","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc2","text":"Visa / entry requirements checked","done":false,"bag":"","destOnly":false},{"id":"doc3","text":"Flight confirmations (printed + offline)","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc4","text":"Travel insurance policy","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc5","text":"Local currency cash","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc6","text":"Cards that work abroad + notify bank","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc7","text":"Photos of passport, cards, insurance","done":false,"bag":"","destOnly":false},{"id":"doc8","text":"Accommodation confirmations","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc9","text":"Rail passes / transit tickets booked","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc10","text":"Rental car booking + International Driving Permit","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc11","text":"Transit card set up in phone wallet","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc12","text":"Emergency contacts + embassy details","done":false,"bag":"bag-backpack","destOnly":false}]},{"id":"cat-tech","jp":"電子機器","name":"Tech & Electronics","tasks":false,"items":[{"id":"tec1","text":"Phone + charger","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec2","text":"Laptop / tablet + charger","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec3","text":"Power bank (carry-on only)","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec4","text":"Plug adapter for the country","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec5","text":"eSIM or local SIM sorted","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec6","text":"Disable home-carrier roaming","done":false,"bag":"","destOnly":false},{"id":"tec7","text":"Headphones","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec8","text":"Camera, spare battery, SD cards","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec9","text":"All charging cables","done":false,"bag":"bag-backpack","destOnly":false}]},{"id":"cat-cloth","jp":"服・くつ","name":"Clothing & Shoes","tasks":false,"items":[{"id":"clo1","text":"Comfortable walking shoes (wear the bulky pair)","done":false,"bag":"bag-wear","destOnly":false},{"id":"clo2","text":"Second pair of shoes","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo9","text":"T-shirts / tops ×{q}","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo10","text":"Trousers / shorts ×2–3","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo8","text":"Underwear ×{q}","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo3","text":"Socks ×{q} (no holes)","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo4","text":"Light jacket + one warm layer","done":false,"bag":"bag-wear","destOnly":false},{"id":"clo5","text":"Compact umbrella or rain shell","done":false,"bag":"bag-backpack","destOnly":false},{"id":"clo6","text":"Sleepwear","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo7","text":"One smart outfit","done":false,"bag":"bag-suitcase","destOnly":false}]},{"id":"cat-toil","jp":"洗面用具・薬","name":"Toiletries & Health","tasks":false,"items":[{"id":"toi1","text":"Toothbrush & toothpaste","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"toi2","text":"Deodorant","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"toi3","text":"Prescription meds + copy of prescription","done":false,"bag":"bag-backpack","destOnly":false},{"id":"toi4","text":"Painkillers & motion-sickness tablets","done":false,"bag":"bag-backpack","destOnly":false},{"id":"toi5","text":"Plasters / small first-aid kit","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"toi6","text":"Hand sanitiser & tissues","done":false,"bag":"bag-backpack","destOnly":false},{"id":"toi7","text":"Sunscreen","done":false,"bag":"bag-suitcase","destOnly":false}]},{"id":"cat-day","jp":"お出かけバッグ","name":"Day Bag","tasks":false,"items":[{"id":"day1","text":"Foldable daypack or tote","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"day2","text":"Reusable water bottle","done":false,"bag":"bag-backpack","destOnly":false},{"id":"day3","text":"Handkerchief / small towel","done":false,"bag":"bag-backpack","destOnly":false},{"id":"day4","text":"Coin purse","done":false,"bag":"bag-backpack","destOnly":false},{"id":"day5","text":"Offline maps + translation app","done":false,"bag":"","destOnly":false},{"id":"day6","text":"Snacks for travel days","done":false,"bag":"bag-backpack","destOnly":false}]},{"id":"cat-extra","jp":"その他","name":"Extras","tasks":false,"items":[{"id":"ext1","text":"Packing cubes","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"ext2","text":"Foldable spare bag for the trip home","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"ext3","text":"Luggage tags with contact info","done":false,"bag":"bag-backpack","destOnly":false},{"id":"ext4","text":"Ziplock / laundry bags","done":false,"bag":"bag-suitcase","destOnly":false}]},{"id":"cat-before","jp":"出発前","name":"Before You Leave","tasks":true,"items":[{"id":"bef1","text":"Check passport expiry for everyone travelling","done":false,"bag":"","destOnly":false},{"id":"bef2","text":"Notify bank & card companies","done":false,"bag":"","destOnly":false},{"id":"bef3","text":"Order / get local currency","done":false,"bag":"","destOnly":false},{"id":"bef4","text":"Book long-distance transport","done":false,"bag":"","destOnly":false},{"id":"bef5","text":"Book activities / tickets in advance","done":false,"bag":"","destOnly":false},{"id":"bef6","text":"Book / confirm rental car","done":false,"bag":"","destOnly":false},{"id":"bef7","text":"Online check-in (24h before each flight)","done":false,"bag":"","destOnly":false},{"id":"bef8","text":"Confirm airline baggage allowance","done":false,"bag":"","destOnly":false},{"id":"bef9","text":"Arrange airport parking / transfer","done":false,"bag":"","destOnly":false},{"id":"bef10","text":"Hold mail / deliveries","done":false,"bag":"","destOnly":false},{"id":"bef11","text":"Arrange home / pet / plant care","done":false,"bag":"","destOnly":false},{"id":"bef12","text":"Back up documents to the cloud","done":false,"bag":"","destOnly":false},{"id":"bef13","text":"Prep phone (unlock / roaming / eSIM)","done":false,"bag":"","destOnly":false}]}],"itinerary":[]}
+{"trip":"My trip","dest":"","date":"","endDate":"","season":"shoulder","tipsHidden":false,"headerPhoto":"","wxUnit":"c","wxCities":"","v":5,"view":"luggage","updatedAt":1788000000000,"bags":[{"id":"bag-backpack","name":"Backpack","note":"Laptop, electronics, documents, valuables, day stuff","role":"carry","ready":false},{"id":"bag-suitcase","name":"Suitcase","note":"Main clothing bag","role":"check","ready":false},{"id":"bag-carry","name":"Carry-on","note":"One change of clothes + essentials","role":"carry","ready":false},{"id":"bag-wear","name":"Wear on plane","note":"Bulky shoes + jacket, worn through the airport","role":"wear","ready":false}],"categories":[{"id":"cat-doc","jp":"書類・お金","name":"Documents & Money","tasks":false,"items":[{"id":"doc1","text":"Passport — valid 6+ months","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc2","text":"Visa / entry requirements checked","done":false,"bag":"","destOnly":false},{"id":"doc3","text":"Flight confirmations (printed + offline)","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc4","text":"Travel insurance policy","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc5","text":"Local currency cash","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc6","text":"Cards that work abroad + notify bank","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc7","text":"Photos of passport, cards, insurance","done":false,"bag":"","destOnly":false},{"id":"doc8","text":"Accommodation confirmations","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc9","text":"Rail passes / transit tickets booked","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc10","text":"Rental car booking + International Driving Permit","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc11","text":"Transit card set up in phone wallet","done":false,"bag":"bag-backpack","destOnly":false},{"id":"doc12","text":"Emergency contacts + embassy details","done":false,"bag":"bag-backpack","destOnly":false}]},{"id":"cat-tech","jp":"電子機器","name":"Tech & Electronics","tasks":false,"items":[{"id":"tec1","text":"Phone + charger","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec2","text":"Laptop / tablet + charger","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec3","text":"Power bank (carry-on only)","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec4","text":"Plug adapter for the country","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec5","text":"eSIM or local SIM sorted","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec6","text":"Disable home-carrier roaming","done":false,"bag":"","destOnly":false},{"id":"tec7","text":"Headphones","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec8","text":"Camera, spare battery, SD cards","done":false,"bag":"bag-backpack","destOnly":false},{"id":"tec9","text":"All charging cables","done":false,"bag":"bag-backpack","destOnly":false}]},{"id":"cat-cloth","jp":"服・くつ","name":"Clothing & Shoes","tasks":false,"items":[{"id":"clo1","text":"Comfortable walking shoes (wear the bulky pair)","done":false,"bag":"bag-wear","destOnly":false},{"id":"clo2","text":"Second pair of shoes","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo9","text":"T-shirts / tops ×{q}","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo10","text":"Trousers / shorts ×2–3","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo8","text":"Underwear ×{q}","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo3","text":"Socks ×{q} (no holes)","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo4","text":"Light jacket + one warm layer","done":false,"bag":"bag-wear","destOnly":false},{"id":"clo5","text":"Compact umbrella or rain shell","done":false,"bag":"bag-backpack","destOnly":false},{"id":"clo6","text":"Sleepwear","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"clo7","text":"One smart outfit","done":false,"bag":"bag-suitcase","destOnly":false}]},{"id":"cat-toil","jp":"洗面用具・薬","name":"Toiletries & Health","tasks":false,"items":[{"id":"toi1","text":"Toothbrush & toothpaste","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"toi2","text":"Deodorant","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"toi3","text":"Prescription meds + copy of prescription","done":false,"bag":"bag-backpack","destOnly":false},{"id":"toi4","text":"Painkillers & motion-sickness tablets","done":false,"bag":"bag-backpack","destOnly":false},{"id":"toi5","text":"Plasters / small first-aid kit","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"toi6","text":"Hand sanitiser & tissues","done":false,"bag":"bag-backpack","destOnly":false},{"id":"toi7","text":"Sunscreen","done":false,"bag":"bag-suitcase","destOnly":false}]},{"id":"cat-day","jp":"お出かけバッグ","name":"Day Bag","tasks":false,"items":[{"id":"day1","text":"Foldable daypack or tote","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"day2","text":"Reusable water bottle","done":false,"bag":"bag-backpack","destOnly":false},{"id":"day3","text":"Handkerchief / small towel","done":false,"bag":"bag-backpack","destOnly":false},{"id":"day4","text":"Coin purse","done":false,"bag":"bag-backpack","destOnly":false},{"id":"day5","text":"Offline maps + translation app","done":false,"bag":"","destOnly":false},{"id":"day6","text":"Snacks for travel days","done":false,"bag":"bag-backpack","destOnly":false}]},{"id":"cat-extra","jp":"その他","name":"Extras","tasks":false,"items":[{"id":"ext1","text":"Packing cubes","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"ext2","text":"Foldable spare bag for the trip home","done":false,"bag":"bag-suitcase","destOnly":false},{"id":"ext3","text":"Luggage tags with contact info","done":false,"bag":"bag-backpack","destOnly":false},{"id":"ext4","text":"Ziplock / laundry bags","done":false,"bag":"bag-suitcase","destOnly":false}]},{"id":"cat-before","jp":"出発前","name":"Before You Leave","tasks":true,"items":[{"id":"bef1","text":"Check passport expiry for everyone travelling","done":false,"bag":"","destOnly":false},{"id":"bef2","text":"Notify bank & card companies","done":false,"bag":"","destOnly":false},{"id":"bef3","text":"Order / get local currency","done":false,"bag":"","destOnly":false},{"id":"bef4","text":"Book long-distance transport","done":false,"bag":"","destOnly":false},{"id":"bef5","text":"Book activities / tickets in advance","done":false,"bag":"","destOnly":false},{"id":"bef6","text":"Book / confirm rental car","done":false,"bag":"","destOnly":false},{"id":"bef7","text":"Online check-in (24h before each flight)","done":false,"bag":"","destOnly":false},{"id":"bef8","text":"Confirm airline baggage allowance","done":false,"bag":"","destOnly":false},{"id":"bef9","text":"Arrange airport parking / transfer","done":false,"bag":"","destOnly":false},{"id":"bef10","text":"Hold mail / deliveries","done":false,"bag":"","destOnly":false},{"id":"bef11","text":"Arrange home / pet / plant care","done":false,"bag":"","destOnly":false},{"id":"bef12","text":"Back up documents to the cloud","done":false,"bag":"","destOnly":false},{"id":"bef13","text":"Prep phone (unlock / roaming / eSIM)","done":false,"bag":"","destOnly":false}]}],"itinerary":[]}
 </script>
 
 <script id="appjs">
@@ -481,6 +493,8 @@ body{
     chosen.season = ["hot","cold","shoulder","rainy","beach"].indexOf(chosen.season) >= 0 ? chosen.season : "shoulder";
     chosen.tipsHidden = !!chosen.tipsHidden;
     chosen.headerPhoto = (typeof chosen.headerPhoto === "string" && /^(data:image\/|https?:)/.test(chosen.headerPhoto)) ? chosen.headerPhoto : "";
+    chosen.wxUnit = chosen.wxUnit === "f" ? "f" : "c";
+    chosen.wxCities = typeof chosen.wxCities === "string" ? chosen.wxCities : "";
     chosen.view = (chosen.view === "luggage" || chosen.view === "bybag" || chosen.view === "itin") ? chosen.view : "list";
     chosen.bags = (Array.isArray(chosen.bags) && chosen.bags.length)
       ? chosen.bags.map(function(b){
@@ -933,6 +947,11 @@ body{
           '<span class="io-msg" id="hdr-msg"></span>' +
         '</div>' +
       '</div>' +
+      '<div class="setup-sec">' +
+        '<span class="setup-lbl">Weather cities</span>' +
+        '<p class="setup-hint">Comma-separated cities for the forecast on the <b>Luggage</b> and <b>Itinerary</b> tabs. Leave blank to use your destination and the cities in your itinerary.</p>' +
+        '<input class="sy-in wx-cities-in" data-field="wxcities" value="' + esc(STATE.wxCities || "") + '" placeholder="e.g. Tokyo, Shimoda, Yokohama, Kamakura, Seoul" aria-label="Weather cities">' +
+      '</div>' +
       '<div class="setup-actions">' +
         '<button class="btn btn-ghost" type="button" data-act="toggle-tips">' + (STATE.tipsHidden ? "Show travel tips" : "Hide travel tips") + '</button>' +
       '</div>' +
@@ -1336,6 +1355,10 @@ body{
       STATE.headerPhoto = "";
       render(); touch();
 
+    } else if(act === "wx-unit"){
+      STATE.wxUnit = STATE.wxUnit === "f" ? "c" : "f";
+      render(); touch();
+
     } else if(act === "backup-open"){
       var bp = document.getElementById("bk-panel");
       if(bp) bp.hidden = !bp.hidden;
@@ -1459,6 +1482,9 @@ body{
     } else if(el.matches('input[data-field="daydate"]')){
       var dcd = findDay(el.getAttribute("data-id"));
       if(dcd){ dcd.date = el.value || ""; render(); touch(); }
+    } else if(el.matches('input[data-field="wxcities"]')){
+      STATE.wxCities = el.value;
+      render(); touch();
     } else if(el.matches('input[data-act="itin-file"]')){
       var f = el.files && el.files[0];
       var xm = document.getElementById("io-msg");
@@ -1808,6 +1834,9 @@ body{
     save: function(){ try { localStorage.setItem(WX_KEY, JSON.stringify(this.data)); } catch(e){} },
     can: function(){ return typeof fetch === "function"; },
     key: function(s){ return String(s || "").trim().toLowerCase().replace(/\s+/g, " "); },
+    unit: function(){ return STATE.wxUnit === "f" ? "f" : "c"; },
+    ulabel: function(){ return this.unit() === "f" ? "°F" : "°C"; },
+    cv: function(c){ return this.unit() === "f" ? Math.round(c * 9 / 5 + 32) : Math.round(c); },
     cityForDay: function(day){
       var raw = (day && day.label) ? day.label : "";
       var first = raw.split(/\s*(?:—|–|→|&|·|\/|\||,|\bto\b)\s*/i)[0].trim();
@@ -1815,9 +1844,10 @@ body{
       return this.key(first);
     },
     neededCities: function(){
-      var set = {}, dd = this.key(STATE.dest);
-      if(dd) set[dd] = 1;
-      (STATE.itinerary || []).forEach(function(d){ var c = WX.cityForDay(d); if(c) set[c] = 1; });
+      var set = {}, add = function(s){ var k = WX.key(s); if(k) set[k] = 1; };
+      add(STATE.dest);
+      (STATE.wxCities || "").split(/[,\n;]+/).forEach(add);
+      (STATE.itinerary || []).forEach(function(d){ add(WX.cityForDay(d)); });
       return Object.keys(set);
     },
     init: function(){
@@ -1870,11 +1900,11 @@ body{
       var fc = this.data.fc[c];
       if(fc && !fc.err && fc.days[day.date]){
         var x = fc.days[day.date], w = wmo(x.code);
-        return { icon: w.i, text: x.mx + "° / " + x.mn + "°" + (x.pop != null ? " · " + x.pop + "% rain" : ""), title: w.t, live: true };
+        return { icon: w.i, text: this.cv(x.mx) + "° / " + this.cv(x.mn) + "°" + (x.pop != null ? " · " + x.pop + "% rain" : ""), title: w.t, live: true };
       }
       var mo = parseInt(day.date.slice(5, 7), 10) - 1;
       var n = WX_NORMALS[c] && WX_NORMALS[c][mo];
-      if(n) return { icon: "", text: "~" + n[0] + "° / " + n[1] + "° · " + n[2], title: "Typical for the month", live: false };
+      if(n) return { icon: "", text: "~" + this.cv(n[0]) + "° / " + this.cv(n[1]) + "° · " + n[2], title: "Typical for the month", live: false };
       return null;
     },
     line: function(day){
@@ -1884,22 +1914,59 @@ body{
         (wx.icon ? '<span class="wx-ic">' + wx.icon + '</span>' : '') +
         esc(wx.text) + (wx.live ? "" : " (typical)") + '</div>';
     },
+    spark: function(fc){
+      var W = 240, H = 46, P = 5;
+      var dates = Object.keys(fc.days).sort().slice(0, 14);
+      if(dates.length < 2) return "";
+      var his = [], los = [];
+      dates.forEach(function(d){ his.push(WX.cv(fc.days[d].mx)); los.push(WX.cv(fc.days[d].mn)); });
+      var lo = Math.min.apply(null, los), hi = Math.max.apply(null, his);
+      if(hi === lo) hi = lo + 1;
+      var n = dates.length;
+      function X(i){ return P + i * (W - 2 * P) / (n - 1); }
+      function Y(v){ return P + (hi - v) * (H - 2 * P) / (hi - lo); }
+      function line(arr){ return arr.map(function(v, i){ return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); }).join(" "); }
+      var band = "M" + X(0) + " " + Y(his[0]).toFixed(1) +
+        his.slice(1).map(function(v, i){ return " L" + X(i + 1).toFixed(1) + " " + Y(v).toFixed(1); }).join("") +
+        " L" + X(n - 1) + " " + Y(los[n - 1]).toFixed(1) +
+        los.slice(0, -1).reverse().map(function(v, i){ return " L" + X(n - 2 - i).toFixed(1) + " " + Y(v).toFixed(1); }).join("") + " Z";
+      var t = new Date();
+      var ts = t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2);
+      var ti = dates.indexOf(ts);
+      var mark = ti >= 0 ? '<line x1="' + X(ti).toFixed(1) + '" y1="' + P + '" x2="' + X(ti).toFixed(1) + '" y2="' + (H - P) + '" class="wx-today"/>' : "";
+      return '<svg class="wx-spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+        '<path d="' + band + '" class="wx-band"/>' +
+        '<path d="' + line(his) + '" class="wx-hi" vector-effect="non-scaling-stroke"/>' +
+        '<path d="' + line(los) + '" class="wx-lo" vector-effect="non-scaling-stroke"/>' + mark +
+        '<text x="' + X(0) + '" y="' + (H - 1) + '" class="wx-ax">' + WX.cv(fc.days[dates[0]].mn) + '°</text>' +
+        '<text x="' + X(n - 1) + '" y="' + (H - 1) + '" class="wx-ax" text-anchor="end">' + WX.cv(fc.days[dates[n - 1]].mx) + '°</text>' +
+        '</svg>';
+    },
     panel: function(){
       if(!this.can()) return "";
       var cities = this.neededCities().filter(function(c){ var f = WX.data.fc[c]; return f && !f.err; });
-      if(!cities.length) return "";
-      var today = new Date();
-      var td = today.getFullYear() + "-" + ("0" + (today.getMonth() + 1)).slice(-2) + "-" + ("0" + today.getDate()).slice(-2);
-      var rows = cities.slice(0, 6).map(function(c){
+      if(!cities.length){
+        return this.pending > 0
+          ? '<div class="wxpanel"><span class="setup-lbl">Weather where you’re going</span><p class="wx-foot">Loading forecast…</p></div>'
+          : "";
+      }
+      var t = new Date();
+      var td = t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2);
+      var rows = cities.slice(0, 8).map(function(c){
         var fc = WX.data.fc[c], dates = Object.keys(fc.days).sort();
         var d = dates.filter(function(x){ return x >= td; })[0] || dates[0];
         var x = fc.days[d], w = wmo(x.code);
         var nm = (WX.data.geo[c] && WX.data.geo[c].name) || c.replace(/\b\w/g, function(m){ return m.toUpperCase(); });
-        return '<div class="wx-city"><span class="wx-ic">' + w.i + '</span><b>' + esc(nm) + '</b> ' +
-          x.mx + "° / " + x.mn + "°" + (x.pop != null ? " · " + x.pop + "%" : "") + '</div>';
+        return '<div class="wx-city">' +
+          '<div class="wx-city-top"><span class="wx-ic">' + w.i + '</span><b>' + esc(nm) + '</b> ' +
+          '<span class="wx-now">' + WX.cv(x.mx) + "° / " + WX.cv(x.mn) + "°" + (x.pop != null ? " · " + x.pop + "%" : "") + '</span></div>' +
+          WX.spark(fc) + '</div>';
       }).join("");
-      return '<div class="wxpanel"><span class="setup-lbl">Weather where you’re going</span>' + rows +
-        '<p class="wx-foot">Live 16-day forecast (Open-Meteo). Itinerary days further out show the seasonal average.</p></div>';
+      return '<div class="wxpanel">' +
+        '<div class="wx-head"><span class="setup-lbl">Weather where you’re going</span>' +
+        '<button class="wx-unit" type="button" data-act="wx-unit" aria-label="Toggle temperature unit">' + (this.unit() === "f" ? "°F" : "°C") + '</button></div>' +
+        rows +
+        '<p class="wx-foot">Live 16-day forecast (Open-Meteo), ' + this.ulabel() + '. Warm line = daytime high, cool line = overnight low; dotted mark = today. Itinerary days beyond the window show the seasonal average.</p></div>';
     }
   };
 
