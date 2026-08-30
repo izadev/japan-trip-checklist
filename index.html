@@ -293,8 +293,8 @@ body{
 .io-filelbl{display:block;font-size:12px;font-weight:600;color:var(--ink)}
 .io-filelbl input{display:block;margin-top:6px;font:inherit;font-size:12px;color:var(--muted);max-width:100%}
 .io-file .io-help{margin-top:6px}
-.synccard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px}
-.synccard.on{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.synccard{background:var(--indigo-soft);border:1px solid var(--indigo);border-radius:var(--radius);padding:14px;margin-bottom:16px;box-shadow:0 0 0 3px var(--indigo-soft)}
+.synccard.on{background:var(--surface);border-color:var(--line);box-shadow:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
 .sy-lead{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 10px}
 .sy-lead b{color:var(--ink);font-weight:700}
 .sy-who{font-size:12px;color:var(--muted)}
@@ -305,6 +305,8 @@ body{
 .sy-in:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
 .sy-badge{font-size:12px;font-weight:700;color:var(--indigo);background:var(--indigo-soft);border-radius:99px;padding:5px 11px;white-space:nowrap}
 .synccard>.io-msg{margin-top:8px}
+.howto{font-size:12px;color:var(--muted);line-height:1.7;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--indigo);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px}
+.howto b{color:var(--ink);font-weight:700}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (min-width:600px){.title-in{font-size:28px}}
@@ -919,7 +921,7 @@ body{
       '</div>';
     }
     return '<div class="synccard">' +
-      '<p class="sy-lead"><b>Sync across your devices.</b> Pick a trip code your group shares, plus your own name. Enter the same two on any device and this checklist follows you there. Each person&rsquo;s list stays separate.</p>' +
+      '<p class="sy-lead"><b>Sync across your devices.</b> Pick a trip code your group shares, plus your own name. Enter the same two on any device and this checklist follows you there. <b>Each person&rsquo;s list stays separate.</b></p>' +
       '<div class="sy-form">' +
         '<input id="sy-trip" class="sy-in" placeholder="Trip code (e.g. japan-2026)" aria-label="Trip code" autocomplete="off" autocapitalize="off" spellcheck="false">' +
         '<input id="sy-name" class="sy-in" placeholder="Your name" aria-label="Your name" autocomplete="off">' +
@@ -958,7 +960,14 @@ body{
 
   function luggageBody(c){
     var stats = bagStats();
-    var out = syncSection() + tipBlock("luggage") + setupCard();
+    var howto = c.done === 0
+      ? '<p class="howto"><b>New here? Four tabs, in order:</b><br>' +
+        '① <b>かばん Luggage</b> — list the bags you’re taking (below).<br>' +
+        '② <b>持ち物 Checklist</b> — tick what to pack, pick a bag for each item.<br>' +
+        '③ <b>荷造り Packing</b> — pack one bag at a time with a fill bar.<br>' +
+        '④ <b>旅程 Itinerary</b> — your day-by-day plan (paste text or import a spreadsheet).</p>'
+      : "";
+    var out = syncSection() + howto + tipBlock("luggage") + setupCard();
     out += '<ul class="cats">';
     STATE.bags.forEach(function(b){
       var s = stats[b.id] || { n: 0, d: 0 };
