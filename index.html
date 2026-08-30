@@ -293,10 +293,18 @@ body{
 .io-filelbl{display:block;font-size:12px;font-weight:600;color:var(--ink)}
 .io-filelbl input{display:block;margin-top:6px;font:inherit;font-size:12px;color:var(--muted);max-width:100%}
 .io-file .io-help{margin-top:6px}
-.sy-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.synccard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.synccard.on{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.sy-lead{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 10px}
+.sy-lead b{color:var(--ink);font-weight:700}
+.sy-who{font-size:12px;color:var(--muted)}
+.sy-stop{font-size:12px;padding:5px 10px;margin-left:auto}
+.synccard.on .io-msg{flex-basis:100%}
+.sy-form{display:flex;flex-wrap:wrap;gap:8px}
 .sy-in{flex:1 1 160px;min-width:0;font:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
 .sy-in:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
-.sy-badge{font-size:12px;font-weight:600;color:var(--indigo);background:var(--indigo-soft);border-radius:99px;padding:5px 11px}
+.sy-badge{font-size:12px;font-weight:700;color:var(--indigo);background:var(--indigo-soft);border-radius:99px;padding:5px 11px;white-space:nowrap}
+.synccard>.io-msg{margin-top:8px}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (min-width:600px){.title-in{font-size:28px}}
@@ -902,19 +910,16 @@ body{
 
   function syncSection(){
     if(!SYNC_BASE) return "";
-    var head = '<div class="setup-sec">' +
-      '<span class="setup-lbl">Sync across your devices</span>' +
-      '<p class="setup-hint"><b>Keep the same checklist on your phone and laptop.</b> Choose a trip code your group shares, plus your own name. Enter the same two on any device and your list follows you there. Each person&rsquo;s list stays separate.</p>';
     if(SYNC.on()){
-      return head +
-        '<div class="setup-actions">' +
-          '<span class="sy-badge">● ' + esc(SYNC.cfg.person) + ' · ' + esc(SYNC.cfg.trip) + '</span>' +
-          '<button class="btn btn-ghost" type="button" data-act="sync-off">Stop syncing</button>' +
-        '</div>' +
-        '<div class="io-msg" id="sy-msg">' + esc(SYNC.lastMsg || "Synced ✓") + '</div>' +
+      return '<div class="synccard on">' +
+        '<span class="sy-badge">● Synced</span>' +
+        '<span class="sy-who">' + esc(SYNC.cfg.person) + ' · ' + esc(SYNC.cfg.trip) + '</span>' +
+        '<span class="io-msg" id="sy-msg">' + esc(SYNC.lastMsg || "Synced ✓") + '</span>' +
+        '<button class="btn btn-ghost sy-stop" type="button" data-act="sync-off">Stop</button>' +
       '</div>';
     }
-    return head +
+    return '<div class="synccard">' +
+      '<p class="sy-lead"><b>Sync across your devices.</b> Pick a trip code your group shares, plus your own name. Enter the same two on any device and this checklist follows you there. Each person&rsquo;s list stays separate.</p>' +
       '<div class="sy-form">' +
         '<input id="sy-trip" class="sy-in" placeholder="Trip code (e.g. japan-2026)" aria-label="Trip code" autocomplete="off" autocapitalize="off" spellcheck="false">' +
         '<input id="sy-name" class="sy-in" placeholder="Your name" aria-label="Your name" autocomplete="off">' +
@@ -927,7 +932,6 @@ body{
   function newTripBlock(){
     var arch = latestArchive();
     return '<div class="newtrip">' +
-      syncSection() +
       '<div class="setup-sec">' +
         '<span class="setup-lbl">Back up &amp; restore</span>' +
         '<p class="setup-hint"><b>Save or move this checklist.</b> Export copies everything — checklist, bags, itinerary, dates — to a code. Restore pastes it back: onto another device, or after an app update that reset your data.</p>' +
@@ -954,7 +958,7 @@ body{
 
   function luggageBody(c){
     var stats = bagStats();
-    var out = tipBlock("luggage") + setupCard();
+    var out = syncSection() + tipBlock("luggage") + setupCard();
     out += '<ul class="cats">';
     STATE.bags.forEach(function(b){
       var s = stats[b.id] || { n: 0, d: 0 };
