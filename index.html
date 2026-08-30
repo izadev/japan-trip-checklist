@@ -1962,11 +1962,14 @@ body{
           '<span class="wx-now">' + WX.cv(x.mx) + "° / " + WX.cv(x.mn) + "°" + (x.pop != null ? " · " + x.pop + "%" : "") + '</span></div>' +
           WX.spark(fc) + '</div>';
       }).join("");
+      var sparse = this.neededCities().length <= 1;
       return '<div class="wxpanel">' +
         '<div class="wx-head"><span class="setup-lbl">Weather where you’re going</span>' +
         '<button class="wx-unit" type="button" data-act="wx-unit" aria-label="Toggle temperature unit">' + (this.unit() === "f" ? "°F" : "°C") + '</button></div>' +
         rows +
-        '<p class="wx-foot">Live 16-day forecast (Open-Meteo), ' + this.ulabel() + '. Warm line = daytime high, cool line = overnight low; dotted mark = today. Itinerary days beyond the window show the seasonal average.</p></div>';
+        '<p class="wx-foot">' +
+        (sparse ? 'List each stop in <b>準備 Trip setup → Weather cities</b> to see them all. ' : '') +
+        'Live 16-day forecast (Open-Meteo), ' + this.ulabel() + '. Warm line = daytime high, cool line = overnight low; dotted mark = today. Itinerary days beyond the window show the seasonal average.</p></div>';
     }
   };
 
