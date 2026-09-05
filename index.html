@@ -1591,7 +1591,9 @@ body{
 
   document.addEventListener("visibilitychange", function(){
     if(document.visibilityState === "hidden" && statusState === "unsaved") flush();
+    if(document.visibilityState === "visible" && typeof SYNC !== "undefined") SYNC.pollNow();
   });
+  window.addEventListener("focus", function(){ if(typeof SYNC !== "undefined") SYNC.pollNow(); });
   window.addEventListener("pagehide", function(){ if(statusState === "unsaved") flush(); });
 
   // ---- spreadsheet -> itinerary ----
@@ -1792,12 +1794,16 @@ body{
           self.setMsg("Offline — not synced.");
         });
     },
+    pollNow: function(){
+      if(this.on() && this.can() && !this.busy &&
+         document.visibilityState === "visible" && statusState !== "unsaved"){
+        this.pull(false);
+      }
+    },
     startPoll: function(){
       var self = this;
       if(this.pollTimer) clearInterval(this.pollTimer);
-      this.pollTimer = setInterval(function(){
-        if(document.visibilityState === "visible" && self.on() && !self.busy && statusState !== "unsaved") self.pull(false);
-      }, 20000);
+      this.pollTimer = setInterval(function(){ self.pollNow(); }, 8000);
     },
     init: function(){
       this.load();
