@@ -1526,7 +1526,7 @@ body{
           cv.getContext("2d").drawImage(img, 0, 0, cw, ch);
           var q = 0.82, uri = cv.toDataURL("image/jpeg", q);
           while(uri.length > 360000 && q > 0.4){ q -= 0.12; uri = cv.toDataURL("image/jpeg", q); }
-          if(uri.length > 360000 && pm){ pm.textContent = "That photo is too large even after resizing — try a smaller one."; el.value = ""; URL.revokeObjectURL(img.src); return; }
+          if(uri.length > 360000){ if(pm) pm.textContent = "That photo is too large even after resizing — try a smaller one."; el.value = ""; URL.revokeObjectURL(img.src); return; }
           STATE.headerPhoto = uri;
           if(pm) pm.textContent = "";
           render(); touch();
@@ -1698,12 +1698,23 @@ body{
     return cands[0] || [];
   }
 
-  // ---- cross-device sync (optional; needs SYNC_BASE + the /server API) ----
+  // ---- cross-device sync ----
+  // Model: the server holds the trip. Each device remembers the server version
+  // it last saw (cfg.seen). Any edit pushes within ~1s. On poll / tab focus, if
+  // the server's version differs from what we last saw, we take it. No
+  // "my clock vs yours" comparison — so it can't wedge.
   var SYNC = {
     cfg: null, timer: null, pollTimer: null, busy: false, lastMsg: "",
+    norm: function(s){ return String(s || "").trim().toLowerCase().replace(/\s+/g, " ").replace(/[^a-z0-9 _-]/g, "").slice(0, 64); },
     load: function(){
       try { this.cfg = JSON.parse(localStorage.getItem(SYNC_KEY) || "null"); } catch(e){ this.cfg = null; }
-      if(this.cfg && (!this.cfg.trip || !this.cfg.person)) this.cfg = null;
+      if(this.cfg && (!this.cfg.trip || !this.cfg.person)){ this.cfg = null; }
+      if(this.cfg){
+        this.cfg.trip = this.norm(this.cfg.trip);
+        this.cfg.person = this.norm(this.cfg.person);
+        if(typeof this.cfg.seen !== "number") this.cfg.seen = 0;
+        this.save();
+      }
     },
     save: function(){ try { localStorage.setItem(SYNC_KEY, JSON.stringify(this.cfg)); } catch(e){} },
     on: function(){ return !!(SYNC_BASE && this.cfg && this.cfg.trip && this.cfg.person); },
@@ -1715,11 +1726,10 @@ body{
       if(el) el.textContent = m;
     },
     connect: function(trip, person){
-      trip = String(trip || "").trim().toLowerCase().replace(/[^a-z0-9 _-]/g, "").slice(0, 64);
-      person = String(person || "").trim().replace(/[^A-Za-z0-9 _-]/g, "").slice(0, 64);
+      trip = this.norm(trip); person = this.norm(person);
       if(!trip || !person){ this.setMsg("Enter a trip code and your name."); return; }
       if(!this.can()){ this.setMsg("Sync isn't available here."); return; }
-      this.cfg = { trip: trip, person: person };
+      this.cfg = { trip: trip, person: person, seen: 0 };
       this.save();
       this.setMsg("Connecting…");
       var self = this;
@@ -1736,13 +1746,14 @@ body{
       if(!this.on() || !this.can()) return;
       if(this.timer) clearTimeout(this.timer);
       var self = this;
-      this.timer = setTimeout(function(){ self.push(); }, 2500);
+      this.timer = setTimeout(function(){ self.push(); }, 1200);
       this.setMsg("Saving…");
     },
     push: function(){
       if(!this.on() || !this.can() || this.busy) return;
+      if(this.timer){ clearTimeout(this.timer); this.timer = null; }
       this.busy = true;
-      var self = this, cfg = this.cfg, sentAt = STATE.updatedAt || Date.now();
+      var self = this, cfg = this.cfg, sentAt = Number(STATE.updatedAt) || Date.now();
       fetch(this.api("/api/state"), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -1751,25 +1762,31 @@ body{
         return r.json().then(function(j){ return { status: r.status, body: j }; }, function(){ return { status: r.status, body: null }; });
       }).then(function(res){
         self.busy = false;
-        if(res.status === 200){ self.setMsg("Synced ✓"); return; }
+        if(res.status === 200){
+          cfg.seen = sentAt; self.save();
+          self.setMsg("Synced ✓");
+          return;
+        }
         if(res.status === 409 && res.body && res.body.state){
           STATE = normalize(res.body.state);
+          STATE.updatedAt = Number(res.body.updated) || STATE.updatedAt;
+          cfg.seen = STATE.updatedAt; self.save();
           writeLocal();
-          self.setMsg("Updated from another device ✓");
+          self.setMsg("Merged a change from another device ✓");
           render();
           return;
         }
-        self.retry("Sync error — will retry.");
+        self.retry("Sync error — retrying…");
       }, function(){
         self.busy = false;
-        self.retry("Offline — will retry.");
+        self.retry("Offline — retrying…");
       });
     },
     retry: function(msg){
       this.setMsg(msg);
       if(this.timer) clearTimeout(this.timer);
       var self = this;
-      this.timer = setTimeout(function(){ self.push(); }, 8000);
+      this.timer = setTimeout(function(){ self.push(); }, 6000);
     },
     pull: function(initial){
       if(!this.on() || !this.can()){ return Promise.resolve(); }
@@ -1779,13 +1796,14 @@ body{
         .then(function(j){
           var srv = j && j.state && typeof j.state === "object" ? j.state : null;
           var srvUpd = Number(j && j.updated) || 0;
-          var locUpd = Number(STATE.updatedAt) || 0;
-          if(srv && srvUpd > locUpd){
+          if(srv && srvUpd && srvUpd !== cfg.seen){
             STATE = normalize(srv);
+            STATE.updatedAt = srvUpd;
+            cfg.seen = srvUpd; self.save();
             writeLocal();
-            self.setMsg("Loaded from sync ✓");
+            self.setMsg(initial ? "Loaded from sync ✓" : "Updated from another device ✓");
             render();
-          } else if(initial && (!srv || srvUpd < locUpd)){
+          } else if(!srv && initial){
             self.push();
           } else {
             self.setMsg("Synced ✓");
@@ -1795,7 +1813,7 @@ body{
         });
     },
     pollNow: function(){
-      if(this.on() && this.can() && !this.busy &&
+      if(this.on() && this.can() && !this.busy && !this.timer &&
          document.visibilityState === "visible" && statusState !== "unsaved"){
         this.pull(false);
       }
