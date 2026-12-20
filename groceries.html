@@ -127,7 +127,8 @@ textarea.in{display:block;resize:vertical;line-height:1.5}
 .rec .cat-head{align-items:center;gap:6px;padding:8px 8px 8px 14px}
 .rec-open{flex:1;min-width:0;font:inherit;color:inherit;text-align:left;border:0;background:transparent;padding:4px 0;cursor:pointer}
 .rec-open .cat-name{display:block}
-.rec-sub{display:block;font-size:12px;color:var(--muted)}
+.rec-sub{display:block;font-size:13px;color:var(--muted)}
+.rec-sub b{color:var(--ink);font-weight:700}
 .scale{flex:none;display:flex;align-items:center;border:1px solid var(--line);border-radius:9px}
 .scale button{width:36px;height:40px;border:0;background:transparent;color:var(--indigo);font:inherit;font-size:18px;font-weight:700;cursor:pointer}
 .scale button:disabled{color:var(--line);cursor:default}
@@ -317,6 +318,20 @@ var GRO = (function(){
     return [mk(name, q, u, u && !has(U, u) && /^\d/.test(note) ? note : "")];
   }
 
+  /* "Serves: about 6 (12 spears)", "Yield: 4 servings", "Servings:" with the number on the next line */
+  function findServes(lines){
+    for(var i = 0; i < lines.length; i++){
+      var m = lines[i].match(/^(?:serves|servings?|yields?|makes|original recipe.*yields)\b\s*:?\s*(.*)$/i);
+      var t = m ? (m[1] || (/^\d/.test(lines[i + 1] || "") ? lines[i + 1] : "")) : (/^\d+(\s*(-|–|to)\s*\d+)?\s+servings?$/i.test(lines[i]) ? lines[i] : "");
+      t = t.split("|")[0].replace(/\s*(servings?|people)\b\.?/i, "").trim();
+      if(!/\d/.test(t)) continue;
+      return t.length <= 30 ? t : t.match(/\d+(\s*(-|–|to)\s*\d+)?/)[0];
+    }
+    return "";
+  }
+  /* "about 6 (12 spears)" doubled is "about 12 (24 spears)" */
+  function scaleServes(s, by){ return by === 1 ? s : s.replace(/\d+(\.\d+)?/g, function(n){ return fmt(n * by); }); }
+
   /* Pull just the ingredient lines out of whatever was copied off a recipe page */
   function readRecipe(text){
     var raw = String(text || "").replace(/\r/g, "").split("\n").map(function(l){ return l.replace(/\u00a0/g, " ").trim(); }).filter(Boolean);
@@ -328,7 +343,7 @@ var GRO = (function(){
       if(/^(instructions?|directions?|method|preparation|steps?|how to make.*|notes?|nutrition.*|equipment|did you make.*)\s*:?$/i.test(body[i])) break;
       out.push(body[i]);
     }
-    var junk = /^(https?:\S+|(de)?select all|cook mode.*|us customary|metric|us customary\s*[-–|]?\s*metric|scale|print|save|jump to.*|[\d½]x(\s*[\d½]x)*|(serves|servings|yield|makes|prep time|cook time|total time)\b.*)$/i;
+    var junk = /^(https?:\S+|(de)?select all|cook mode.*|us customary|metric|us customary\s*[-–|]?\s*metric|scale|print|save|jump to.*|[\d½]x(\s*[\d½]x)*|\d+(\s*(-|–|to)\s*\d+)? servings?|(serves|servings?|yields?|makes|original recipe|prep time|cook time|total time)\b.*)$/i;
     out = out.filter(function(l){ return !junk.test(l) && !/^[^\d½⅓⅔¼¾⅛]*:$/.test(l) && /[A-Za-z0-9½⅓⅔¼¾⅛\u00c0-\uffff]/.test(l); });
 
     /* some sites copy as "1", "cup", "flour" on separate lines: stitch those together */
@@ -342,7 +357,7 @@ var GRO = (function(){
       }
       if(l) joined.push(l);
     }
-    return { title: title, lines: joined };
+    return { title: title, lines: joined, serves: findServes(raw) };
   }
 
   /* Several recipes in one go: each starts with a line like "# Chicken tacos" */
@@ -353,7 +368,7 @@ var GRO = (function(){
       if(m){ cur = { name: m[1].trim(), text: [] }; out.push(cur); }
       else if(cur) cur.text.push(l);
     });
-    return out.map(function(r){ return { name: r.name, lines: readRecipe(r.text.join("\n")).lines }; }).filter(function(r){ return r.lines.length; });
+    return out.map(function(r){ var got = readRecipe(r.text.join("\n")); return { name: r.name, lines: got.lines, serves: got.serves }; }).filter(function(r){ return r.lines.length || r.serves; });
   }
 
   function fmt(n, metric){
@@ -454,7 +469,7 @@ var GRO = (function(){
     return tinned && (a === "produce" || a === "other") ? "shelf" : a;
   }
 
-  return { parseLine: parseLine, readRecipe: readRecipe, readMany: readMany, total: total, aisleFor: aisleFor, AISLES: AISLES, fmt: fmt,
+  return { parseLine: parseLine, readRecipe: readRecipe, readMany: readMany, scaleServes: scaleServes, total: total, aisleFor: aisleFor, AISLES: AISLES, fmt: fmt,
            isWater: function(k){ return WATER.test(k); },
            base: function(p){ return p.q === null ? 0 : p.q * (has(U, p.u) ? U[p.u].n : 1); } };
 })();
@@ -485,7 +500,7 @@ var GRO = (function(){
   // ---- state ----
   // Everything is a map of small records, each stamped with u = when it last changed.
   // Two phones can then be merged record by record (newest wins) without losing ticks.
-  //   recipes: id  -> { id, name, lines[], scale, on, c, u, del }
+  //   recipes: id  -> { id, name, lines[], serves, scale, on, c, u, del }
   //   extras:  id  -> { id, text, c, u, del }
   //   marks:   key -> { s: "done" | "skip" | "", have: {source: amount}, u }
   //   aisles:  key -> { a, u }
@@ -504,6 +519,7 @@ var GRO = (function(){
         } else if(m === "recipes"){
           dst[k] = { id: k, name: String(r.name || ""), lines: (Array.isArray(r.lines) ? r.lines : []).map(String),
             scale: SCALES.indexOf(r.scale) >= 0 ? r.scale : 1, on: !!r.on, c: Number(r.c) || 0, u: u };
+          if(typeof r.serves === "string") dst[k].serves = r.serves;
         } else if(m === "extras"){
           dst[k] = { id: k, text: String(r.text || ""), c: Number(r.c) || 0, u: u };
         } else if(m === "marks"){
@@ -529,6 +545,12 @@ var GRO = (function(){
       Object.keys(b[m]).forEach(function(k){
         var x = dst[k], y = b[m][k];
         if(!x || y.u > x.u || (y.u === x.u && canon(y) > canon(x))) dst[k] = y;
+        // A phone still running an older copy of this page drops servings; keep them.
+        var won = dst[k], lost = won === y ? x : y;
+        if(m === "recipes" && lost && !won.del && won.serves === undefined && lost.serves !== undefined){
+          var fixed = {}; Object.keys(won).forEach(function(f){ fixed[f] = won[f]; });
+          fixed.serves = lost.serves; dst[k] = fixed;
+        }
       });
     });
     return out;
@@ -588,9 +610,16 @@ var GRO = (function(){
     live("recipes").forEach(function(r){ byName[r.name.toLowerCase()] = r; });
     list.forEach(function(x, i){
       var old = byName[x.name.toLowerCase()];
-      if(old){ if(canon(old.lines) !== canon(x.lines)){ old.lines = x.lines; stamp(old); updated++; } return; }
+      if(old){
+        var diff = false;
+        if(x.lines.length && canon(old.lines) !== canon(x.lines)){ old.lines = x.lines; diff = true; }
+        if(x.serves && old.serves !== x.serves){ old.serves = x.serves; diff = true; }
+        if(diff){ stamp(old); updated++; }
+        return;
+      }
+      if(!x.lines.length) return;
       var id = uid("r") + i;
-      byName[x.name.toLowerCase()] = STATE.recipes[id] = stamp({ id: id, name: x.name, lines: x.lines, scale: 1, on: false, c: now + i, u: 0 });
+      byName[x.name.toLowerCase()] = STATE.recipes[id] = stamp({ id: id, name: x.name, lines: x.lines, serves: x.serves, scale: 1, on: false, c: now + i, u: 0 });
       added++;
     });
     recMsg = list.length ? (added + " recipe" + (added === 1 ? "" : "s") + " added" + (updated ? ", " + updated + " updated" : "") + ".") : "No recipes found. Each one should start with a line like “# Chicken tacos”.";
@@ -637,6 +666,7 @@ var GRO = (function(){
   function editorView(){
     return '<form class="panel" data-act="save-recipe">' +
       '<label class="lbl" for="ed-name">Recipe name</label><input class="in" id="ed-name" value="' + esc(editor.name) + '" placeholder="e.g. Chicken tacos" autocomplete="off">' +
+      '<label class="lbl" for="ed-serves">Serves (optional)</label><input class="in" id="ed-serves" value="' + esc(editor.serves) + '" placeholder="e.g. 4" autocomplete="off">' +
       '<label class="lbl" for="ed-text">Ingredients</label><textarea class="in" id="ed-text" rows="9" placeholder="1 lb chicken thighs&#10;2 limes&#10;1/2 cup sour cream">' + esc(editor.text) + '</textarea>' +
       '<p class="hint" style="margin-top:8px">One per line, or paste the whole recipe and only the ingredients are kept.</p>' +
       (editor.msg ? '<p class="msg" role="alert">' + esc(editor.msg) + '</p>' : '') +
@@ -654,7 +684,7 @@ var GRO = (function(){
       var open = openId === r.id, si = SCALES.indexOf(r.scale), id = esc(r.id);
       return '<li class="cat rec"><div class="cat-head">' +
         '<label class="tick"><input type="checkbox" data-act="rec-on" data-id="' + id + '"' + (r.on ? " checked" : "") + ' aria-label="Put ' + esc(r.name) + ' on the shopping list"><span class="box" aria-hidden="true"></span></label>' +
-        '<button class="rec-open" type="button" data-act="rec-open" data-id="' + id + '" aria-expanded="' + open + '"><span class="cat-name">' + esc(r.name) + '</span><span class="rec-sub">' + r.lines.length + ' ingredient' + (r.lines.length === 1 ? "" : "s") + ' ' + (open ? "▴" : "▾") + '</span></button>' +
+        '<button class="rec-open" type="button" data-act="rec-open" data-id="' + id + '" aria-expanded="' + open + '"><span class="cat-name">' + esc(r.name) + '</span><span class="rec-sub">' + (r.serves ? '<b>Serves ' + esc(GRO.scaleServes(r.serves, r.on ? r.scale : 1)) + '</b> · ' : '') + r.lines.length + ' ingredient' + (r.lines.length === 1 ? "" : "s") + ' ' + (open ? "▴" : "▾") + '</span></button>' +
         (r.on ? '<span class="scale"><button type="button" data-act="scale" data-d="-1" data-id="' + id + '" aria-label="Make less"' + (si === 0 ? " disabled" : "") + '>−</button><span>×' + GRO.fmt(r.scale) + '</span><button type="button" data-act="scale" data-d="1" data-id="' + id + '" aria-label="Make more"' + (si === SCALES.length - 1 ? " disabled" : "") + '>+</button></span>' : '') +
         '</div>' +
         (open ? '<ul class="lines">' + r.lines.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join("") + '</ul><div class="actions"><button class="btn" type="button" data-act="edit-recipe" data-id="' + id + '">Edit</button><button class="btn btn-ghost" type="button" data-act="del-recipe" data-id="' + id + '">Delete</button></div>' : '') +
@@ -729,9 +759,9 @@ var GRO = (function(){
       Object.keys(STATE.marks).forEach(function(k){ if(STATE.marks[k].s) STATE.marks[k] = stamp({ s: "", have: {}, u: STATE.marks[k].u }); });
       leftOnly = false; view = "recipes"; saveUI(); changed(); window.scrollTo(0, 0);
     } else if(act === "add-recipe"){
-      editor = { id: "", name: "", text: "", msg: "" }; render("ed-name");
+      editor = { id: "", name: "", serves: "", text: "", msg: "" }; render("ed-name");
     } else if(act === "edit-recipe" && r){
-      editor = { id: r.id, name: r.name, text: r.lines.join("\n"), msg: "" }; render();
+      editor = { id: r.id, name: r.name, serves: r.serves || "", text: r.lines.join("\n"), msg: "" }; render();
     } else if(act === "cancel-edit"){
       editor = null; render();
     } else if(act === "del-recipe" && r){
@@ -779,6 +809,7 @@ var GRO = (function(){
     if(el.id === "quick") quick = el.value;
     else if(el.id === "sy-code") codeDraft = el.value;
     else if(editor && el.id === "ed-name") editor.name = el.value;
+    else if(editor && el.id === "ed-serves") editor.serves = el.value;
     else if(editor && el.id === "ed-text") editor.text = el.value;
   });
 
@@ -804,7 +835,7 @@ var GRO = (function(){
       var prev = editor.id && STATE.recipes[editor.id];
       if(prev && prev.del) prev = null;
       var id = prev ? prev.id : uid("r");
-      STATE.recipes[id] = stamp({ id: id, name: name, lines: got.lines, scale: prev ? prev.scale : 1, on: prev ? prev.on : true, c: prev ? prev.c : Date.now(), u: prev ? prev.u : 0 });
+      STATE.recipes[id] = stamp({ id: id, name: name, lines: got.lines, serves: editor.serves.trim().replace(/^serves\s*:?\s*/i, "") || got.serves, scale: prev ? prev.scale : 1, on: prev ? prev.on : true, c: prev ? prev.c : Date.now(), u: prev ? prev.u : 0 });
       openId = id; editor = null; changed();
     } else if(act === "sync-on"){
       var code = SYNC.norm(codeDraft);
@@ -864,6 +895,12 @@ var GRO = (function(){
     }
   };
   function wake(){ if(document.visibilityState === "visible") SYNC.run(); }
+  /* The same page open in two tabs: take in the other tab's changes instead of saving over them. */
+  window.addEventListener("storage", function(e){
+    if(e.key !== STORE_KEY || !e.newValue) return;
+    var both = merge(STATE, normalize(read(STORE_KEY)));
+    if(canon(both) !== canon(STATE)){ STATE = both; softRender(); }
+  });
   document.addEventListener("visibilitychange", wake);
   window.addEventListener("online", wake);
 
