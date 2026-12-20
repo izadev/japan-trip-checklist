@@ -117,7 +117,6 @@ textarea.in{display:block;resize:vertical;line-height:1.5}
 .hint b{color:var(--ink)}
 .lbl + .hint{margin:0 0 10px}
 .panel .hint + .addform,.panel .hint + .actions{margin-top:0}
-.panel textarea + .hint + .actions{margin-top:14px}
 .msg{font-size:13px;color:var(--shu);margin-top:8px}
 .empty{margin-top:14px;color:var(--muted);font-size:15px;text-align:center;padding:26px 12px 10px}
 .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:3px}
@@ -133,8 +132,17 @@ textarea.in{display:block;resize:vertical;line-height:1.5}
 .scale button{width:36px;height:40px;border:0;background:transparent;color:var(--indigo);font:inherit;font-size:18px;font-weight:700;cursor:pointer}
 .scale button:disabled{color:var(--line);cursor:default}
 .scale span{min-width:30px;text-align:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
-.lines{list-style:none;border-top:1px solid var(--line);padding:9px 14px 4px;font-size:14px;line-height:1.5}
+.rec-sub .see{color:var(--indigo);font-weight:700;white-space:nowrap}
+.rec-body{border-top:1px solid var(--line);padding:12px 14px 2px}
+.rec-body h3{font-size:14px;font-weight:700}
+.rec-body h3 + .hint{margin-top:2px}
+.lines{list-style:none;padding:4px 0 14px;font-size:16px;line-height:1.5}
 .lines li{padding:2px 0;word-break:break-word}
+.steps{list-style:none;padding:4px 0 10px;font-size:16px;line-height:1.5}
+.steps li{display:flex;gap:10px;padding:6px 0}
+.steps i{flex:none;min-width:18px;font-style:normal;font-weight:700;color:var(--indigo);font-variant-numeric:tabular-nums}
+.steps span{min-width:0;word-break:break-word}
+.orig{display:inline-block;padding:8px 0;font-size:14px;font-weight:700;color:var(--indigo)}
 .rec .actions{margin:0;padding:8px 14px 14px}
 </style>
 </head>
@@ -332,18 +340,32 @@ var GRO = (function(){
   /* "about 6 (12 spears)" doubled is "about 12 (24 spears)" */
   function scaleServes(s, by){ return by === 1 ? s : s.replace(/\d+(\.\d+)?/g, function(n){ return fmt(n * by); }); }
 
-  /* Pull just the ingredient lines out of whatever was copied off a recipe page */
+  /* One step per line, without the "1." or "Step 1" in front */
+  function readSteps(lines){
+    return lines.map(function(l){
+      return l.replace(/\u00a0/g, " ").replace(/^\s*(step\s*\d+\s*[:.)-]?|\d+\s*[.)](?=\s|$)|[•●○▪◦·*-](?=\s))\s*/i, "").replace(/\s+/g, " ").trim();
+    }).filter(function(l){ return l && !/^\d+$/.test(l); });
+  }
+  function httpsLink(s){ var m = String(s || "").trim().match(/^https:\/\/[^\s"'<>]+$/i); return m ? m[0] : ""; }
+
+  /* Pull the ingredients and directions out of whatever was copied off a recipe page */
   function readRecipe(text){
     var raw = String(text || "").replace(/\r/g, "").split("\n").map(function(l){ return l.replace(/\u00a0/g, " ").trim(); }).filter(Boolean);
     var title = "", start = -1, i;
     for(i = 0; i < raw.length; i++){ if(/^(the )?ingredients\b.{0,20}$/i.test(raw[i])){ start = i; break; } }
     for(i = 0; i < start && !title; i++){ if(raw[i].length < 90 && !/^https?:/i.test(raw[i])) title = raw[i]; }
-    var body = raw.slice(start + 1), out = [];
+    var body = raw.slice(start + 1), out = [], steps = [], link = "", from = -1;
+    for(i = 0; i < raw.length && !link; i++){ if(/^link\s*:/i.test(raw[i])) link = httpsLink(raw[i].replace(/^link\s*:/i, "")); }
+    for(i = 0; i < body.length && from < 0; i++){ if(/^(instructions?|directions?|method|preparation|steps?|how to make.*)\s*:?$/i.test(body[i])) from = i + 1; }
+    for(i = from; from >= 0 && i < body.length; i++){
+      if(/^(notes?|nutrition.*|ingredients|did you make.*|reviews?.*|(recipe )?tips?|editor.s note)\s*:?$/i.test(body[i])) break;
+      steps.push(body[i]);
+    }
     for(i = 0; i < body.length; i++){
       if(/^(instructions?|directions?|method|preparation|steps?|how to make.*|notes?|nutrition.*|equipment|did you make.*)\s*:?$/i.test(body[i])) break;
       out.push(body[i]);
     }
-    var junk = /^(https?:\S+|(de)?select all|cook mode.*|us customary|metric|us customary\s*[-–|]?\s*metric|scale|print|save|jump to.*|[\d½]x(\s*[\d½]x)*|\d+(\s*(-|–|to)\s*\d+)? servings?|(serves|servings?|yields?|makes|original recipe|prep time|cook time|total time)\b.*)$/i;
+    var junk = /^(https?:\S+|link\s*:.*|(de)?select all|cook mode.*|us customary|metric|us customary\s*[-–|]?\s*metric|scale|print|save|jump to.*|[\d½]x(\s*[\d½]x)*|\d+(\s*(-|–|to)\s*\d+)? servings?|(serves|servings?|yields?|makes|original recipe|prep time|cook time|total time)\b.*)$/i;
     out = out.filter(function(l){ return !junk.test(l) && !/^[^\d½⅓⅔¼¾⅛]*:$/.test(l) && /[A-Za-z0-9½⅓⅔¼¾⅛\u00c0-\uffff]/.test(l); });
 
     /* some sites copy as "1", "cup", "flour" on separate lines: stitch those together */
@@ -357,7 +379,7 @@ var GRO = (function(){
       }
       if(l) joined.push(l);
     }
-    return { title: title, lines: joined, serves: findServes(raw) };
+    return { title: title, lines: joined, serves: findServes(raw), steps: readSteps(steps), link: link };
   }
 
   /* Several recipes in one go: each starts with a line like "# Chicken tacos" */
@@ -368,7 +390,7 @@ var GRO = (function(){
       if(m){ cur = { name: m[1].trim(), text: [] }; out.push(cur); }
       else if(cur) cur.text.push(l);
     });
-    return out.map(function(r){ var got = readRecipe(r.text.join("\n")); return { name: r.name, lines: got.lines, serves: got.serves }; }).filter(function(r){ return r.lines.length || r.serves; });
+    return out.map(function(r){ var got = readRecipe(r.text.join("\n")); return { name: r.name, lines: got.lines, serves: got.serves, steps: got.steps, link: got.link }; }).filter(function(r){ return r.lines.length || r.serves || r.steps.length; });
   }
 
   function fmt(n, metric){
@@ -469,7 +491,7 @@ var GRO = (function(){
     return tinned && (a === "produce" || a === "other") ? "shelf" : a;
   }
 
-  return { parseLine: parseLine, readRecipe: readRecipe, readMany: readMany, scaleServes: scaleServes, total: total, aisleFor: aisleFor, AISLES: AISLES, fmt: fmt,
+  return { parseLine: parseLine, readRecipe: readRecipe, readMany: readMany, readSteps: readSteps, httpsLink: httpsLink, scaleServes: scaleServes, total: total, aisleFor: aisleFor, AISLES: AISLES, fmt: fmt,
            isWater: function(k){ return WATER.test(k); },
            base: function(p){ return p.q === null ? 0 : p.q * (has(U, p.u) ? U[p.u].n : 1); } };
 })();
@@ -500,7 +522,7 @@ var GRO = (function(){
   // ---- state ----
   // Everything is a map of small records, each stamped with u = when it last changed.
   // Two phones can then be merged record by record (newest wins) without losing ticks.
-  //   recipes: id  -> { id, name, lines[], serves, scale, on, c, u, del }
+  //   recipes: id  -> { id, name, lines[], serves, steps[], link, scale, on, c, u, del }
   //   extras:  id  -> { id, text, c, u, del }
   //   marks:   key -> { s: "done" | "skip" | "", have: {source: amount}, u }
   //   aisles:  key -> { a, u }
@@ -520,6 +542,8 @@ var GRO = (function(){
           dst[k] = { id: k, name: String(r.name || ""), lines: (Array.isArray(r.lines) ? r.lines : []).map(String),
             scale: SCALES.indexOf(r.scale) >= 0 ? r.scale : 1, on: !!r.on, c: Number(r.c) || 0, u: u };
           if(typeof r.serves === "string") dst[k].serves = r.serves;
+          if(Array.isArray(r.steps)) dst[k].steps = r.steps.map(String);
+          if(typeof r.link === "string") dst[k].link = GRO.httpsLink(r.link);
         } else if(m === "extras"){
           dst[k] = { id: k, text: String(r.text || ""), c: Number(r.c) || 0, u: u };
         } else if(m === "marks"){
@@ -545,12 +569,13 @@ var GRO = (function(){
       Object.keys(b[m]).forEach(function(k){
         var x = dst[k], y = b[m][k];
         if(!x || y.u > x.u || (y.u === x.u && canon(y) > canon(x))) dst[k] = y;
-        // A phone still running an older copy of this page drops servings; keep them.
+        // A phone still running an older copy of this page drops fields it doesn't know; keep them.
         var won = dst[k], lost = won === y ? x : y;
-        if(m === "recipes" && lost && !won.del && won.serves === undefined && lost.serves !== undefined){
-          var fixed = {}; Object.keys(won).forEach(function(f){ fixed[f] = won[f]; });
-          fixed.serves = lost.serves; dst[k] = fixed;
-        }
+        if(m === "recipes" && lost && !won.del) ["serves", "steps", "link"].forEach(function(f){
+          if(dst[k][f] !== undefined || lost[f] === undefined) return;
+          var fixed = {}; Object.keys(dst[k]).forEach(function(g){ fixed[g] = dst[k][g]; });
+          fixed[f] = lost[f]; dst[k] = fixed;
+        });
       });
     });
     return out;
@@ -614,12 +639,14 @@ var GRO = (function(){
         var diff = false;
         if(x.lines.length && canon(old.lines) !== canon(x.lines)){ old.lines = x.lines; diff = true; }
         if(x.serves && old.serves !== x.serves){ old.serves = x.serves; diff = true; }
+        if(x.steps.length && canon(old.steps || []) !== canon(x.steps)){ old.steps = x.steps; diff = true; }
+        if(x.link && old.link !== x.link){ old.link = x.link; diff = true; }
         if(diff){ stamp(old); updated++; }
         return;
       }
       if(!x.lines.length) return;
       var id = uid("r") + i;
-      byName[x.name.toLowerCase()] = STATE.recipes[id] = stamp({ id: id, name: x.name, lines: x.lines, serves: x.serves, scale: 1, on: false, c: now + i, u: 0 });
+      byName[x.name.toLowerCase()] = STATE.recipes[id] = stamp({ id: id, name: x.name, lines: x.lines, serves: x.serves, steps: x.steps, link: x.link, scale: 1, on: false, c: now + i, u: 0 });
       added++;
     });
     recMsg = list.length ? (added + " recipe" + (added === 1 ? "" : "s") + " added" + (updated ? ", " + updated + " updated" : "") + ".") : "No recipes found. Each one should start with a line like “# Chicken tacos”.";
@@ -668,9 +695,20 @@ var GRO = (function(){
       '<label class="lbl" for="ed-name">Recipe name</label><input class="in" id="ed-name" value="' + esc(editor.name) + '" placeholder="e.g. Chicken tacos" autocomplete="off">' +
       '<label class="lbl" for="ed-serves">Serves (optional)</label><input class="in" id="ed-serves" value="' + esc(editor.serves) + '" placeholder="e.g. 4" autocomplete="off">' +
       '<label class="lbl" for="ed-text">Ingredients</label><textarea class="in" id="ed-text" rows="9" placeholder="1 lb chicken thighs&#10;2 limes&#10;1/2 cup sour cream">' + esc(editor.text) + '</textarea>' +
-      '<p class="hint" style="margin-top:8px">One per line, or paste the whole recipe and only the ingredients are kept.</p>' +
+      '<p class="hint" style="margin-top:8px">One per line. You can also paste a whole recipe here and it gets sorted into ingredients and directions.</p>' +
+      '<label class="lbl" for="ed-steps" style="margin-top:13px">Directions (optional)</label><textarea class="in" id="ed-steps" rows="7" placeholder="One step per line">' + esc(editor.steps) + '</textarea>' +
       (editor.msg ? '<p class="msg" role="alert">' + esc(editor.msg) + '</p>' : '') +
       '<div class="actions"><button class="btn btn-primary" type="submit">' + (editor.id ? "Save changes" : "Save recipe") + '</button><button class="btn btn-ghost" type="button" data-act="cancel-edit">Cancel</button></div></form>';
+  }
+  function recipeBody(r){
+    var steps = r.steps || [], link = GRO.httpsLink(r.link);
+    return '<div class="rec-body"><h3>Ingredients</h3>' +
+      (r.on && r.scale !== 1 ? '<p class="hint">Amounts here are for the original recipe. You’re making ×' + GRO.fmt(r.scale) + ', which your shopping list covers.</p>' : '') +
+      '<ul class="lines">' + r.lines.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join("") + '</ul>' +
+      '<h3>Directions</h3>' + (steps.length
+        ? '<ol class="steps">' + steps.map(function(s, i){ return '<li><i>' + (i + 1) + '</i><span>' + esc(s) + '</span></li>'; }).join("") + '</ol>'
+        : '<p class="hint">None saved yet. Tap Edit to add them.</p>') +
+      (link ? '<a class="orig" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Open the original recipe</a>' : '') + '</div>';
   }
   function recipesView(items){
     var rs = live("recipes").sort(function(a, b){ return a.name.localeCompare(b.name, undefined, { sensitivity: "base" }); }), on = rs.filter(function(r){ return r.on; }).length;
@@ -684,10 +722,10 @@ var GRO = (function(){
       var open = openId === r.id, si = SCALES.indexOf(r.scale), id = esc(r.id);
       return '<li class="cat rec"><div class="cat-head">' +
         '<label class="tick"><input type="checkbox" data-act="rec-on" data-id="' + id + '"' + (r.on ? " checked" : "") + ' aria-label="Put ' + esc(r.name) + ' on the shopping list"><span class="box" aria-hidden="true"></span></label>' +
-        '<button class="rec-open" type="button" data-act="rec-open" data-id="' + id + '" aria-expanded="' + open + '"><span class="cat-name">' + esc(r.name) + '</span><span class="rec-sub">' + (r.serves ? '<b>Serves ' + esc(GRO.scaleServes(r.serves, r.on ? r.scale : 1)) + '</b> · ' : '') + r.lines.length + ' ingredient' + (r.lines.length === 1 ? "" : "s") + ' ' + (open ? "▴" : "▾") + '</span></button>' +
+        '<button class="rec-open" type="button" data-act="rec-open" data-id="' + id + '" aria-expanded="' + open + '"><span class="cat-name">' + esc(r.name) + '</span><span class="rec-sub">' + (r.serves ? '<b>Serves ' + esc(GRO.scaleServes(r.serves, r.on ? r.scale : 1)) + '</b> · ' : '') + '<span class="see">' + (open ? "Hide recipe ▴" : "See recipe ▾") + '</span></span></button>' +
         (r.on ? '<span class="scale"><button type="button" data-act="scale" data-d="-1" data-id="' + id + '" aria-label="Make less"' + (si === 0 ? " disabled" : "") + '>−</button><span>×' + GRO.fmt(r.scale) + '</span><button type="button" data-act="scale" data-d="1" data-id="' + id + '" aria-label="Make more"' + (si === SCALES.length - 1 ? " disabled" : "") + '>+</button></span>' : '') +
         '</div>' +
-        (open ? '<ul class="lines">' + r.lines.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join("") + '</ul><div class="actions"><button class="btn" type="button" data-act="edit-recipe" data-id="' + id + '">Edit</button><button class="btn btn-ghost" type="button" data-act="del-recipe" data-id="' + id + '">Delete</button></div>' : '') +
+        (open ? recipeBody(r) + '<div class="actions"><button class="btn" type="button" data-act="edit-recipe" data-id="' + id + '">Edit</button><button class="btn btn-ghost" type="button" data-act="del-recipe" data-id="' + id + '">Delete</button></div>' : '') +
         '</li>';
     }).join("") + '</ul>';
   }
@@ -759,9 +797,9 @@ var GRO = (function(){
       Object.keys(STATE.marks).forEach(function(k){ if(STATE.marks[k].s) STATE.marks[k] = stamp({ s: "", have: {}, u: STATE.marks[k].u }); });
       leftOnly = false; view = "recipes"; saveUI(); changed(); window.scrollTo(0, 0);
     } else if(act === "add-recipe"){
-      editor = { id: "", name: "", serves: "", text: "", msg: "" }; render("ed-name");
+      editor = { id: "", name: "", serves: "", text: "", steps: "", msg: "" }; render("ed-name");
     } else if(act === "edit-recipe" && r){
-      editor = { id: r.id, name: r.name, serves: r.serves || "", text: r.lines.join("\n"), msg: "" }; render();
+      editor = { id: r.id, name: r.name, serves: r.serves || "", text: r.lines.join("\n"), steps: (r.steps || []).join("\n"), msg: "" }; render();
     } else if(act === "cancel-edit"){
       editor = null; render();
     } else if(act === "del-recipe" && r){
@@ -811,6 +849,7 @@ var GRO = (function(){
     else if(editor && el.id === "ed-name") editor.name = el.value;
     else if(editor && el.id === "ed-serves") editor.serves = el.value;
     else if(editor && el.id === "ed-text") editor.text = el.value;
+    else if(editor && el.id === "ed-steps") editor.steps = el.value;
   });
 
   document.addEventListener("submit", function(e){
@@ -834,8 +873,9 @@ var GRO = (function(){
       if(editor.msg){ render(); return; }
       var prev = editor.id && STATE.recipes[editor.id];
       if(prev && prev.del) prev = null;
-      var id = prev ? prev.id : uid("r");
-      STATE.recipes[id] = stamp({ id: id, name: name, lines: got.lines, serves: editor.serves.trim().replace(/^serves\s*:?\s*/i, "") || got.serves, scale: prev ? prev.scale : 1, on: prev ? prev.on : true, c: prev ? prev.c : Date.now(), u: prev ? prev.u : 0 });
+      var id = prev ? prev.id : uid("r"), steps = GRO.readSteps(editor.steps.split("\n"));
+      if(!steps.length) steps = got.steps;
+      STATE.recipes[id] = stamp({ id: id, name: name, lines: got.lines, serves: editor.serves.trim().replace(/^serves\s*:?\s*/i, "") || got.serves, steps: steps, link: got.link || (prev && prev.link) || "", scale: prev ? prev.scale : 1, on: prev ? prev.on : true, c: prev ? prev.c : Date.now(), u: prev ? prev.u : 0 });
       openId = id; editor = null; changed();
     } else if(act === "sync-on"){
       var code = SYNC.norm(codeDraft);
