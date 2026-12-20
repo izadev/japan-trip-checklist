@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Groceries">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121419" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%9B%92</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<title>Groceries</title>
+<style>
+/* Same look as the trip checklist (index.html) */
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0}
+html{-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+:root{
+  color-scheme:light;
+  --paper:#f4f5f8;--surface:#ffffff;--ink:#1a1c22;--muted:#6a7180;--faint:#9aa1b0;--line:#e5e7ec;
+  --indigo:#2c4c80;--indigo-soft:#eef2f8;--on-indigo:#ffffff;
+  --shu:#c8452f;--good:#2f7d52;--radius:14px;
+  --font-sans:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-serif:"Shippori Mincho","Yu Mincho","Hiragino Mincho ProN",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --paper:#121419;--surface:#1b1e26;--ink:#e9eaef;--muted:#949bab;--faint:#6b7280;--line:#2b2f3a;
+    --indigo:#8bb0e2;--indigo-soft:#222b3a;--on-indigo:#10131a;
+    --shu:#e5715d;--good:#5cba8b;
+  }
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-sans);line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:72px}
+.wrap{width:100%;max-width:560px;margin:0 auto;padding:0 16px}
+button,select,label{touch-action:manipulation}
+
+.top{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{padding-top:13px;padding-bottom:12px}
+.eyebrow{font-family:var(--font-serif);font-weight:600;font-size:11px;letter-spacing:.22em;color:var(--faint)}
+h1{font-weight:700;font-size:25px;letter-spacing:-.01em;line-height:1.25}
+.prog{margin-top:9px}
+.prog-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog-fill{height:100%;background:var(--indigo);border-radius:99px}
+.prog-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:7px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.status{display:inline-flex;align-items:center;gap:6px}
+.status .dot{width:7px;height:7px;border-radius:99px;background:var(--faint);flex:none}
+.status[data-s="ok"] .dot{background:var(--good)}
+.status[data-s="busy"] .dot{background:var(--indigo)}
+.status[data-s="bad"] .dot{background:var(--shu)}
+.viewtoggle{display:flex;margin-top:11px;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface)}
+.vt{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font:inherit;padding:6px 3px 5px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.vt .ic{width:17px;height:17px;margin-bottom:1px;opacity:.7}
+.vt .ic svg{display:block;width:100%;height:100%}
+.vt .k{font-family:var(--font-serif);font-size:9px;font-weight:600;letter-spacing:.03em;opacity:.7}
+.vt .e{font-size:11px;font-weight:600}
+.vt + .vt{border-left:1px solid var(--line)}
+.vt.on{background:var(--indigo);color:var(--on-indigo)}
+.vt.on .ic,.vt.on .k{opacity:1}
+
+.cats{list-style:none;padding:0;display:flex;flex-direction:column;gap:13px;margin-top:14px}
+.cat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.cat-head{display:flex;align-items:flex-start;gap:10px;padding:12px 14px 10px}
+.cat-titles{flex:1;min-width:0}
+.cat-jp{font-family:var(--font-serif);font-weight:600;font-size:12px;letter-spacing:.06em;color:var(--faint)}
+.cat-name{font-weight:700;font-size:16px;word-break:break-word}
+.cat-count{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:4px}
+.items{list-style:none;padding:0}
+.item{display:flex;align-items:center;gap:2px;padding:4px 6px 4px 14px;border-top:1px solid var(--line)}
+.item label{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.tick{position:relative}
+.tick input{position:absolute;width:1px;height:1px;opacity:0}
+.box{flex:none;position:relative;width:23px;height:23px;border:1.8px solid var(--faint);border-radius:6px;background:var(--surface)}
+.tick input:checked + .box{background:var(--indigo);border-color:var(--indigo)}
+.tick input:checked + .box::after{content:"";position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid var(--on-indigo);border-width:0 2.4px 2.4px 0;transform:rotate(43deg)}
+.tick input:focus-visible + .box{outline:2px solid var(--indigo);outline-offset:2px}
+.item-text{min-width:0;font-size:16px;line-height:1.35;word-break:break-word}
+.amt{color:var(--indigo);font-weight:700;font-size:14px;margin-left:5px;font-variant-numeric:tabular-nums}
+.item-cat{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.item.done .nm{color:var(--faint);text-decoration:line-through}
+.item.done .amt,.item.done .item-cat{color:var(--faint)}
+.iconbtn{flex:none;position:relative;width:36px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:var(--faint);font:inherit;font-size:13px;line-height:1;cursor:pointer}
+.iconbtn svg{width:16px;height:16px}
+.iconbtn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+.iconbtn:hover{color:var(--ink)}
+.iconbtn:focus-within{outline:2px solid var(--indigo);outline-offset:-2px}
+
+.addform{display:flex;gap:8px;margin-top:14px}
+/* 16px stops iPhones zooming in when a field is tapped */
+.in{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.in::placeholder{color:var(--faint)}
+textarea.in{display:block;resize:vertical;line-height:1.5}
+.btn{font:inherit;font-weight:500;font-size:14px;cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:var(--surface);color:var(--ink)}
+.btn-primary{background:var(--indigo);border-color:var(--indigo);color:var(--on-indigo);font-weight:700}
+.btn-ghost{background:transparent}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;font-size:16px;cursor:pointer}
+.filebtn:focus-within{outline:2px solid var(--indigo);outline-offset:1px}
+.btn-add{background:transparent;border-style:dashed;color:var(--indigo);font-weight:700}
+.btn:focus-visible,.in:focus-visible,.vt:focus-visible,.iconbtn:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+.seg{display:flex;margin-top:12px;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface)}
+.seg button{flex:1;min-height:42px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--indigo-soft);color:var(--indigo);font-weight:700}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-top:14px}
+.cats .panel{margin-top:0}
+.panel .in{background:var(--paper)}
+.lbl{display:block;font-size:13px;font-weight:700;margin:0 0 5px}
+.in + .lbl{margin-top:13px}
+.hint{font-size:13px;color:var(--muted);line-height:1.55;margin-top:8px}
+.hint b{color:var(--ink)}
+.lbl + .hint{margin:0 0 10px}
+.panel .hint + .addform,.panel .hint + .actions{margin-top:0}
+.panel textarea + .hint + .actions{margin-top:14px}
+.msg{font-size:13px;color:var(--shu);margin-top:8px}
+.empty{margin-top:14px;color:var(--muted);font-size:15px;text-align:center;padding:26px 12px 10px}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:3px}
+.empty + .actions{justify-content:center}
+
+.rec .tick{flex:none;display:flex;align-items:center;justify-content:center;min-height:44px;min-width:40px;margin-left:-8px;cursor:pointer}
+.rec .cat-head{align-items:center;gap:6px;padding:8px 8px 8px 14px}
+.rec-open{flex:1;min-width:0;font:inherit;color:inherit;text-align:left;border:0;background:transparent;padding:4px 0;cursor:pointer}
+.rec-open .cat-name{display:block}
+.rec-sub{display:block;font-size:12px;color:var(--muted)}
+.scale{flex:none;display:flex;align-items:center;border:1px solid var(--line);border-radius:9px}
+.scale button{width:36px;height:40px;border:0;background:transparent;color:var(--indigo);font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.scale button:disabled{color:var(--line);cursor:default}
+.scale span{min-width:30px;text-align:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.lines{list-style:none;border-top:1px solid var(--line);padding:9px 14px 4px;font-size:14px;line-height:1.5}
+.lines li{padding:2px 0;word-break:break-word}
+.rec .actions{margin:0;padding:8px 14px 14px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<noscript><p style="padding:20px;max-width:560px;margin:0 auto">This list needs JavaScript to run.</p></noscript>
+
+<script id="parsejs">
+/* Turns recipe text into ingredients and adds them up. No DOM in here. */
+var GRO = (function(){
+  "use strict";
+  var FRAC = {"½":"1/2","⅓":"1/3","⅔":"2/3","¼":"1/4","¾":"3/4","⅛":"1/8","⅜":"3/8","⅝":"5/8","⅞":"7/8","⅕":"1/5","⅖":"2/5","⅗":"3/5","⅘":"4/5","⅙":"1/6","⅚":"5/6"};
+  var WORDNUM = { a:1, an:1, one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, twelve:12, half:0.5 };
+  var NUM = "(?:\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d*\\.\\d+|\\d+)";
+  function has(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
+
+  /* kind: v = volume (n in ml), w = weight (n in g), m = metric */
+  var U = {
+    tsp:{k:"v",n:4.92892}, tbsp:{k:"v",n:14.78676}, "fl oz":{k:"v",n:29.57353}, cup:{k:"v",n:236.58824},
+    pint:{k:"v",n:473.17647}, quart:{k:"v",n:946.35295}, gallon:{k:"v",n:3785.4118},
+    ml:{k:"v",n:1,m:1}, l:{k:"v",n:1000,m:1},
+    oz:{k:"w",n:28.34952}, lb:{k:"w",n:453.59237}, g:{k:"w",n:1,m:1}, kg:{k:"w",n:1000,m:1}
+  };
+  var COUNT = ["clove","can","jar","bottle","package","bag","box","carton","bunch","stick","slice","sprig","head","stalk","piece","pinch","dash","handful","sheet","fillet","ear","container","tub","loaf"];
+  var UNIT = {
+    tsp:"tsp", tsps:"tsp", teaspoon:"tsp", teaspoons:"tsp", t:"tsp",
+    tbsp:"tbsp", tbsps:"tbsp", tbs:"tbsp", tbl:"tbsp", tablespoon:"tbsp", tablespoons:"tbsp",
+    cup:"cup", cups:"cup", c:"cup", pint:"pint", pints:"pint", pt:"pint", quart:"quart", quarts:"quart", qt:"quart", gallon:"gallon", gallons:"gallon", gal:"gallon",
+    ml:"ml", milliliter:"ml", milliliters:"ml", millilitre:"ml", millilitres:"ml", l:"l", liter:"l", liters:"l", litre:"l", litres:"l",
+    oz:"oz", ounce:"oz", ounces:"oz", lb:"lb", lbs:"lb", pound:"lb", pounds:"lb",
+    g:"g", gram:"g", grams:"g", gr:"g", kg:"kg", kgs:"kg", kilo:"kg", kilos:"kg", kilogram:"kg", kilograms:"kg",
+    tin:"can", tins:"can", pkg:"package", pkgs:"package", packet:"package", packets:"package", pack:"package", packs:"package"
+  };
+  COUNT.forEach(function(u){ UNIT[u] = u; UNIT[plural(u)] = u; });
+
+  var DESC = {};
+  ("fresh freshly large small medium extra-large jumbo big finely roughly coarsely thinly thickly lightly chopped diced minced grated sliced peeled shredded melted " +
+   "softened cubed crumbled halved quartered trimmed rinsed drained packed heaping heaped level scant boneless skinless skin-on bone-in ripe organic " +
+   "good-quality cold warm cooked uncooked beaten toasted juiced zested seeded deseeded cored pitted washed torn julienned crushed divided optional about approximately and of")
+    .split(" ").forEach(function(w){ DESC[w] = 1; });
+  /* "diced tomatoes" in a can is a product, not a chopping instruction */
+  var CANNED_WORD = { crushed:1, diced:1, chopped:1, sliced:1 };
+
+  var ALIAS = {
+    "unsalted butter":"butter", "salted butter":"butter",
+    "extra virgin olive oil":"olive oil", "extra-virgin olive oil":"olive oil",
+    "kosher salt":"salt", "sea salt":"salt", "fine sea salt":"salt", "table salt":"salt",
+    "pepper":"black pepper", "ground pepper":"black pepper", "ground black pepper":"black pepper",
+    "scallion":"green onion", "spring onion":"green onion",
+    "yellow onion":"onion", "white onion":"onion", "brown onion":"onion",
+    "granulated sugar":"sugar", "white sugar":"sugar", "caster sugar":"sugar",
+    "all-purpose flour":"flour", "all purpose flour":"flour", "plain flour":"flour",
+    "parmesan cheese":"parmesan", "cheddar cheese":"cheddar", "mozzarella cheese":"mozzarella", "feta cheese":"feta",
+    "garlic clove":"garlic", "egg yolk":"egg", "egg white":"egg",
+    "cilantro leaf":"cilantro", "parsley leaf":"parsley", "basil leaf":"basil", "mint leaf":"mint"
+  };
+  var WATER = /^((ice|hot|boiling|lukewarm|tap|pasta|reserved pasta|cooking) )?water$/;
+
+  function plural(w){
+    if(w === "loaf") return "loaves";
+    if(w === "fl oz" || w === "oz" || w === "lb" || w === "tsp" || w === "tbsp") return w;
+    return w + (/(ch|sh|s|x)$/.test(w) ? "es" : "s");
+  }
+  function singular(w){
+    if(w.length < 4 || /(ss|us|is)$/.test(w) || /^(molasses|schnapps)$/.test(w)) return w;
+    if(/^(leaves|loaves|halves)$/.test(w)) return w.replace(/ves$/, "f");
+    if(/^(cookies|brownies|smoothies|pies)$/.test(w)) return w.slice(0, -1);
+    if(/ies$/.test(w)) return w.slice(0, -3) + "y";
+    if(/(ches|shes|xes|sses|toes)$/.test(w)) return w.slice(0, -2);
+    return w.replace(/s$/, "");
+  }
+  function num(s){
+    var t = 0;
+    s.trim().split(/\s+/).forEach(function(p){
+      var f = p.split("/");
+      t += f.length === 2 ? (+f[1] ? +f[0] / +f[1] : 0) : +p;
+    });
+    return t;
+  }
+  function tidy(s){
+    return String(s).replace(/[½⅓⅔¼¾⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚]/g, function(c){ return " " + FRAC[c]; })
+      .replace(/⁄/g, "/").replace(/[\u2010-\u2015]/g, "-").replace(/[’‘]/g, "'").replace(/\u00a0/g, " ")
+      .replace(/^[\s•●○▢□☐☑✓✔▪◦·*-]+/, "").replace(/^\[[ x]?\]\s*/i, "").replace(/\s+/g, " ").trim();
+  }
+  function takeUnit(s){
+    var m = s.match(/^(fl\.?\s*oz\.?|fluid ounces?)(?=\s|$)\s*/i);
+    if(m) return { u: "fl oz", rest: s.slice(m[0].length) };
+    m = s.match(/^([A-Za-z]+)\.?(?=[\s,(\/+]|$)\s*/);
+    if(!m) return null;
+    var w = m[1].toLowerCase();
+    var u = m[1] === "T" ? "tbsp" : has(UNIT, w) ? UNIT[w] : null;
+    return u ? { u: u, rest: s.slice(m[0].length) } : null;
+  }
+  function takeQty(s){
+    /* a range like 2-3 takes the higher number, so you buy enough */
+    var m = s.match(new RegExp("^(" + NUM + ")(?:\\s*(?:-|to|or)\\s*(" + NUM + "))?(?![\\d%])"));
+    if(m) return { q: num(m[2] || m[1]), rest: s.slice(m[0].length) };
+    m = s.match(/^([a-z]+)\s+(?=\S)/i);
+    if(m && has(WORDNUM, m[1].toLowerCase()) && !/^half\s+(and|&)\s+half/i.test(s)){
+      var rest = s.slice(m[0].length);
+      if(/^(few|couple|little|bit)\b/i.test(rest)) return { q: null, rest: rest.replace(/^(few|couple|little|bit)\s*(of\s+)?/i, "") };
+      return { q: WORDNUM[m[1].toLowerCase()], rest: rest.replace(/^an?\s+/i, "") };
+    }
+    return null;
+  }
+  function stripDesc(s, canned){
+    var w = s.split(" ").filter(Boolean);
+    function drop(x){ x = x.toLowerCase().replace(/[.,;]+$/, ""); return has(DESC, x) && !(canned && has(CANNED_WORD, x)); }
+    while(w.length && drop(w[0])){
+      if(/^crushed$/i.test(w[0]) && /^tomato/i.test(w[1] || "")) break;
+      w.shift();
+    }
+    while(w.length && drop(w[w.length - 1])) w.pop();
+    return w.join(" ");
+  }
+  function keyOf(name){
+    var k = name.toLowerCase().replace(/[^a-z0-9%&'\- \u00c0-\uffff]/g, " ").replace(/\s+/g, " ").trim();
+    var w = k.split(" "); w[w.length - 1] = singular(w[w.length - 1]);
+    k = w.join(" ");
+    return has(ALIAS, k) ? ALIAS[k] : k;
+  }
+  function mk(name, q, u, note){
+    return { name: name, key: keyOf(name) || name.toLowerCase(), q: q, u: u, note: note };
+  }
+
+  /* One line -> [{name,key,q,u,note}] (an array, because "salt and pepper" is two things) */
+  function parseLine(line){
+    var s = tidy(line);
+    if(!s) return [];
+    var sp = s.match(/^(?:.*\s)?((?:kosher |sea |fine )*salt)\s*(?:and|&|\+)\s*((?:freshly |fresh |ground |cracked |black )*pepper)\b/i);
+    if(sp) return [mk(sp[1], null, "", ""), mk(stripDesc(sp[2]), null, "", "")];
+
+    var of = s.match(/^(?:the\s+)?(?:(?:juice|zest)(?:\s*(?:and|&)\s*(?:juice|zest))?)\s+(?:of|from)\s+(.+)$/i);
+    if(of) s = of[1];
+    s = s.replace(/^(about|approximately|approx\.?|around)\s+/i, "").replace(/^[\d./]+[- ]?inch(es)?\s+/i, "");
+
+    var q = null, u = "", note = "", rest = s;
+    var tq = takeQty(s);
+    if(tq){ q = tq.q; rest = tq.rest.trim(); }
+    rest = rest.replace(/^[x×]\s+(?=\d)/i, "").replace(/^[\d./]+(\s+\d+\/\d+)?[- ]?inch(es)?\s+/i, "");
+    var pm = rest.match(/^\(([^)]*)\)\s*/);
+    if(pm){ note = pm[1]; rest = rest.slice(pm[0].length); }
+    var sz = rest.match(/^([\d.]+)[\s-]*(oz|ounces?|g|grams?|ml|lbs?|pounds?)\.?[\s-]+(?=(can|tin|jar|package|pkg|packet|pack|bag|box|bottle|carton|container|tub)s?\b)/i);
+    if(sz){ note = sz[1] + " " + UNIT[sz[2].toLowerCase()]; rest = rest.slice(sz[0].length); }
+
+    var tu = takeUnit(rest);
+    if(!tu){
+      var dm = rest.match(/^(small|medium|large|big|heaping|heaped|level|scant|generous|good|rounded)\s+/i);
+      if(dm) tu = takeUnit(rest.slice(dm[0].length));
+    }
+    if(tu && (!tu.rest.replace(/^of\s+/i, "").trim() || (q === null && has(U, tu.u)))) tu = null;
+    if(tu){
+      u = tu.u; rest = tu.rest;
+      if(q === null) q = 1;
+      /* "12 oz bag frozen peas" is one bag, not 12 of something */
+      var pk = has(U, u) && rest.match(/^(can|tin|jar|package|pkg|packet|pack|bag|box|bottle|carton|container|tub)\s+(?:of\s+)?(?=\S)/i);
+      if(pk){ note = fmt(q, U[u].m) + " " + u; q = 1; u = UNIT[pk[1].toLowerCase()]; rest = rest.slice(pk[0].length); }
+      var more = rest.match(/^(?:\+|plus|and|&)\s+(.+)$/i);
+      if(more && has(U, u)){
+        var q2 = takeQty(more[1]), u2 = q2 && takeUnit(q2.rest.trim());
+        if(u2 && has(U, u2.u) && U[u2.u].k === U[u].k){ q += q2.q * U[u2.u].n / U[u].n; rest = u2.rest; }
+      }
+      rest = rest.replace(/^\/\s*[\d.]+\s*[a-z]+\.?\s+/i, "");
+    }
+    pm = rest.match(/^\(([^)]*)\)\s*/);
+    if(pm){ if(!note) note = pm[1]; rest = rest.slice(pm[0].length); }
+    rest = rest.replace(/^of\s+(the\s+)?/i, "").replace(/\([^)]*\)?/g, " ");
+    rest = rest.replace(/\s+(to taste|as needed|if needed|for (the |a )?(serving|garnish|garnishing|topping|dusting|frying|greasing|brushing|drizzling|sprinkling|pan|rolling)|plus (more|extra|\d)|or more|or to taste|such as|at room|cut (in|into|crosswise|lengthwise)|with (its |their )?(juice|liquid))\b.*$/i, " ").replace(/\s\+\s.*$/, " ");
+
+    /* "chicken, diced" -> chicken; "boneless, skinless chicken" -> chicken */
+    var name = "", segs = rest.split(/\s*[,;]\s*|\s+-\s+/);
+    for(var i = 0; i < segs.length && !name; i++) name = stripDesc(segs[i].replace(/\s+/g, " ").trim(), u === "can" || u === "jar");
+    name = (name || rest.replace(/\s+/g, " ").trim() || s).replace(/[.:]+$/, "");
+
+    if(!u && q !== null){
+      var tail = name.match(/^(.+?)\s+(cloves?|stalks?|ribs?|sprigs?|heads?|fillets?)$/i);
+      if(tail && !/^(whole|ground)$/i.test(tail[1]) && (!/^rib/i.test(tail[2]) || /^celery$/i.test(tail[1]))){
+        name = tail[1]; u = /^rib/i.test(tail[2]) ? "stalk" : UNIT[tail[2].toLowerCase()];
+      }
+    }
+    return [mk(name, q, u, u && !has(U, u) && /^\d/.test(note) ? note : "")];
+  }
+
+  /* Pull just the ingredient lines out of whatever was copied off a recipe page */
+  function readRecipe(text){
+    var raw = String(text || "").replace(/\r/g, "").split("\n").map(function(l){ return l.replace(/\u00a0/g, " ").trim(); }).filter(Boolean);
+    var title = "", start = -1, i;
+    for(i = 0; i < raw.length; i++){ if(/^(the )?ingredients\b.{0,20}$/i.test(raw[i])){ start = i; break; } }
+    for(i = 0; i < start && !title; i++){ if(raw[i].length < 90 && !/^https?:/i.test(raw[i])) title = raw[i]; }
+    var body = raw.slice(start + 1), out = [];
+    for(i = 0; i < body.length; i++){
+      if(/^(instructions?|directions?|method|preparation|steps?|how to make.*|notes?|nutrition.*|equipment|did you make.*)\s*:?$/i.test(body[i])) break;
+      out.push(body[i]);
+    }
+    var junk = /^(https?:\S+|(de)?select all|cook mode.*|us customary|metric|us customary\s*[-–|]?\s*metric|scale|print|save|jump to.*|[\d½]x(\s*[\d½]x)*|(serves|servings|yield|makes|prep time|cook time|total time)\b.*)$/i;
+    out = out.filter(function(l){ return !junk.test(l) && !/^[^\d½⅓⅔¼¾⅛]*:$/.test(l) && /[A-Za-z0-9½⅓⅔¼¾⅛\u00c0-\uffff]/.test(l); });
+
+    /* some sites copy as "1", "cup", "flour" on separate lines: stitch those together */
+    var joined = [], only = new RegExp("^" + NUM + "(\\s*(-|to)\\s*" + NUM + ")?$");
+    for(i = 0; i < out.length; i++){
+      var l = tidy(out[i]);
+      if(only.test(l) && i + 1 < out.length){
+        var nx = tidy(out[++i]), tu = takeUnit(nx);
+        l += " " + nx;
+        if(tu && !tu.rest && i + 1 < out.length) l += " " + tidy(out[++i]);
+      }
+      if(l) joined.push(l);
+    }
+    return { title: title, lines: joined };
+  }
+
+  /* Several recipes in one go: each starts with a line like "# Chicken tacos" */
+  function readMany(text){
+    var out = [], cur = null;
+    String(text || "").replace(/^\uFEFF/, "").replace(/\r/g, "").split("\n").forEach(function(l){
+      var m = l.match(/^#+\s*(\S.*)$/);
+      if(m){ cur = { name: m[1].trim(), text: [] }; out.push(cur); }
+      else if(cur) cur.text.push(l);
+    });
+    return out.map(function(r){ return { name: r.name, lines: readRecipe(r.text.join("\n")).lines }; }).filter(function(r){ return r.lines.length; });
+  }
+
+  function fmt(n, metric){
+    if(metric) return String(n >= 10 ? Math.round(n) : Math.round(n * 10) / 10);
+    var w = Math.floor(n + 1e-9), f = n - w;
+    var opts = [[0,""],[1/8,"⅛"],[1/4,"¼"],[1/3,"⅓"],[3/8,"⅜"],[1/2,"½"],[5/8,"⅝"],[2/3,"⅔"],[3/4,"¾"],[7/8,"⅞"],[1,"+"]];
+    for(var i = 0; i < opts.length; i++){
+      if(Math.abs(f - opts[i][0]) < 0.02){
+        if(opts[i][1] === "+") return String(w + 1);
+        if(!w && !opts[i][1]) break;
+        return (w || "") + opts[i][1];
+      }
+    }
+    /* nothing on a measuring cup says 0.58: round up to the next eighth */
+    return n > 1/8 ? fmt(Math.ceil(n * 8) / 8) : String(Math.round(n * 100) / 100);
+  }
+  function show(n, u){
+    if(!u) return fmt(n);
+    var metric = has(U, u) && U[u].m;
+    return fmt(n, metric) + " " + (n > 1.01 && !metric ? plural(u) : u);
+  }
+  function best(total, kind, units){
+    if(units.every(function(x){ return x === units[0]; })) return show(total / U[units[0]].n, units[0]);
+    var metric = U[units[0]].m;
+    var u = kind === "v"
+      ? (metric ? (total >= 1000 ? "l" : "ml") : total >= U.cup.n / 4 - 0.1 ? "cup" : total >= U.tbsp.n - 0.1 ? "tbsp" : "tsp")
+      : (metric ? (total >= 1000 ? "kg" : "g") : total >= U.lb.n - 0.1 ? "lb" : "oz");
+    return show(total / U[u].n, u);
+  }
+  /* parts: [{q,u,note}] -> "2 cups + 1 can (14 oz)" */
+  function total(parts){
+    var v = 0, vu = [], w = 0, wu = [], c = {}, order = [], notes = {};
+    parts.forEach(function(p){
+      if(!(p.q > 0)) return;
+      var d = has(U, p.u) ? U[p.u] : null;
+      if(d && d.k === "v"){ v += p.q * d.n; vu.push(p.u); }
+      else if(d){ w += p.q * d.n; wu.push(p.u); }
+      else {
+        if(!has(c, p.u)){ c[p.u] = 0; order.push(p.u); notes[p.u] = []; }
+        c[p.u] += p.q;
+        notes[p.u].push(p.note || "");
+      }
+    });
+    var out = [];
+    order.forEach(function(k){
+      if((k === "pinch" || k === "dash") && (vu.length || wu.length || order.length > 1)) return;
+      var ns = notes[k], one = ns[0] && ns.every(function(x){ return x === ns[0]; });
+      out.push(show(c[k], k) + (one ? " (" + ns[0] + ")" : ""));
+    });
+    if(vu.length) out.push(best(v, "v", vu));
+    if(wu.length) out.push(best(w, "w", wu));
+    return out.join(" + ");
+  }
+
+  /* Store sections, in walking order */
+  var AISLES = [
+    { k:"produce", jp:"野菜・果物", e:"Produce" },
+    { k:"deli", jp:"デリ・チーズ", e:"Deli & specialty cheese" },
+    { k:"meat", jp:"肉・魚", e:"Meat & seafood" },
+    { k:"dairy", jp:"乳製品・卵", e:"Dairy & eggs" },
+    { k:"bakery", jp:"パン", e:"Bread & bakery" },
+    { k:"spices", jp:"香辛料", e:"Spices" },
+    { k:"oils", jp:"油・酢", e:"Oils & vinegars" },
+    { k:"pantry", jp:"乾物・粉類", e:"Pantry" },
+    { k:"shelf", jp:"缶詰・瓶詰", e:"Shelf stable" },
+    { k:"frozen", jp:"冷凍", e:"Frozen" },
+    { k:"wine", jp:"ワイン・飲み物", e:"Wine & drinks" },
+    { k:"home", jp:"日用品", e:"Household" },
+    { k:"other", jp:"その他", e:"Other" }
+  ];
+  /* First match wins, so the exceptions (chicken broth, eggplant, bread flour…) come first. */
+  var RULES = [
+    ["frozen", /\bfrozen\b|ice cream|puff pastry|phyllo|filo|popsicle|sorbet|^ice$|ice cube/],
+    ["home", /paper towel|toilet|\bfoil\b|trash|garbage|detergent|\bsoap\b|napkin|sponge|parchment|ziplock|zip-?lock|plastic wrap|cling film|shampoo|toothpaste|dog food|cat food|litter|batter(y|ies)\b|diaper|bleach|tissue/],
+    ["wine", /coffee|ginger (ale|beer)|tonic water|club soda/],
+    ["dairy", /(almond|oat|soy|cashew|rice) milk/],
+    ["pantry", /pudding|cake mix|jell-?o|popcorn|sunflower|pepita|pumpkin seed/],
+    ["bakery", /tortilla|pita\b|naan/],
+    ["produce", /green bean|snap pea|snow pea|bean sprout|bell pepper|(red|green|yellow|orange|serrano|poblano|chil[ei]|hot) pepper$|jalape|butternut|eggplant|sweet potato|butter lettuce|lemongrass|(lemon|lime) juice/],
+    ["shelf", /broth|stock$|bouillon|coconut (milk|cream)|condensed|evaporated|tomato (paste|sauce|puree)|(crushed|diced|canned|chopped|sun-dried|stewed) tomato|passata|marinara|\bsauce\b|salsa|mirin|giardiniera/],
+    ["pantry", /(peanut|almond|nut|cashew) butter|baking (powder|soda)|yeast|flour|sugar|cocoa|chocolate|corn ?starch|gelatin|marshmallow|sprinkles|bread ?crumb|panko|noodle|ramen/],
+    ["spices", /powder|paprika|cumin|oregano|cinnamon|nutmeg|turmeric|cardamom|allspice|cayenne|clove$|\bdried (basil|thyme|rosemary|sage|parsley|dill|mint|herb|chil|bay)|bay lea|flake$|black pepper|white pepper|peppercorn|\bsalt\b|seasoning|garam|ground (ginger|coriander|mustard|fennel)|(mustard|fennel|coriander|caraway|poppy|celery|sesame) seed|extract|vanilla|cream of tartar|saffron|star anise/],
+    ["oils", /\boil$|vinegar|(cooking|oil) spray/],
+    ["shelf", /\bbeans?$|chickpea|tuna|anchov|sardine|\bsoup\b|mayo|ketchup|mustard|sriracha|\bjam\b|jelly|olive$|caper$|pickle|tahini|honey|syrup|molasses|\bmiso\b|applesauce|pesto|roasted red pepper|artichoke heart/],
+    ["pantry", /\brice\b|lentil|split pea|pasta|spaghetti|penne|macaroni|linguine|fettuccine|rigatoni|lasagna|orzo|couscous|quinoa|\boats?\b|oatmeal|cereal|granola|cracker|\bchips?\b|almond|walnut|pecan|cashew|peanut|pistachio|pine nut|hazelnut|\bnuts?\b|raisin|dried |nori|chia|flax|barley|farro|polenta|cornmeal|gnocchi/],
+    ["deli", /\bdeli\b|prosciutto|salami|pepperoni|pancetta|mortadella|soppressata|feta|brie\b|camembert|gruy|gouda|manchego|goat cheese|blue cheese|gorgonzola|parmesan|parmigiano|pecorino|fontina|burrata|halloumi|havarti|provolone|asiago|mascarpone|romano|swiss cheese|hummus/],
+    ["meat", /chicken|beef|pork|steak|turkey|bacon|sausage|\bham\b|lamb|veal|duck|chorizo|hot dog$|meatball|\bribs?\b|brisket|salmon|shrimp|prawn|\bcod\b|tilapia|halibut|trout|fish|crab|lobster|scallop$|mussel|clam|squid/],
+    ["dairy", /milk|butter|cheese|cheddar|mozzarella|ricotta|monterey|\bcream\b|creme fraiche|crème|half[ -](and|&)[ -]half|yogh?urt|\beggs?\b|\bghee\b/],
+    ["bakery", /\bbread|baguette|\bbuns?\b|\brolls?\b|bagel|croissant|muffin|brioche|sourdough|ciabatta|loaf|\bcake\b/],
+    ["wine", /\bwine\b|\bbeer\b|juice|\bsoda\b|\btea\b|\bcider\b|sparkling|seltzer|\bcola\b|prosecco|champagne|vermouth|vodka|\bgin\b|\brum\b|tequila|whiske?y|bourbon|brandy|sherry|marsala|\bsake\b|water$|pinot|chardonnay|cabernet|merlot|sauvignon/],
+    ["produce", /tofu|tempeh|\byams?\b|onion|shallot|garlic|ginger|leek|chive|tomato|potato|carrot|celery|lettuce|spinach|kale|arugula|cabbage|bok choy|broccoli|cauliflower|zucchini|squash|pumpkin|cucumber|pepper|chil[ei]|corn\b|\bpeas?\b|asparagus|mushroom|radish|beet|turnip|parsnip|fennel|artichoke|avocado|lemon|lime|orange|apple|banana|berr(y|ies)|grape|melon|mango|peach|pear\b|plum|cherr|kiwi|pomegranate|basil|cilantro|coriander|parsley|\bmint\b|dill\b|thyme|rosemary|\bsage\b|herb|salad|sprout|okra|daikon|edamame|chard|greens?$|\bdates?\b|\bfigs?\b/]
+  ];
+  /* units: how it's sold. Baby corn or pearl onions in a can or jar aren't in produce. */
+  function aisleFor(key, units){
+    var a = "other";
+    for(var i = 0; i < RULES.length; i++){ if(RULES[i][1].test(key)){ a = RULES[i][0]; break; } }
+    var tinned = units && units.length && units.every(function(u){ return u === "can" || u === "jar"; });
+    return tinned && (a === "produce" || a === "other") ? "shelf" : a;
+  }
+
+  return { parseLine: parseLine, readRecipe: readRecipe, readMany: readMany, total: total, aisleFor: aisleFor, AISLES: AISLES, fmt: fmt,
+           isWater: function(k){ return WATER.test(k); },
+           base: function(p){ return p.q === null ? 0 : p.q * (has(U, p.u) ? U[p.u].n : 1); } };
+})();
+</script>
+
+<script id="appjs">
+(function(){
+  "use strict";
+  var STORE_KEY = "gro:state:v1", SYNC_KEY = "gro:sync:v1", UI_KEY = "gro:ui:v1";
+  /* Same sync API as the trip checklist. Leave "" to disable sync. */
+  var SYNC_BASE = "https://naviza.us/tripsync";
+  var SCALES = [0.5, 1, 1.5, 2, 3, 4, 5, 6];
+  var SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var TABS = [
+    { v:"recipes", k:"レシピ", e:"Recipes", ic: SVG + '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5 1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 8h6M9 12h4"/></svg>' },
+    { v:"list", k:"買い物", e:"Shopping list", ic: SVG + '<path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.2L20.5 8H6"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>' },
+    { v:"share", k:"共有", e:"Share", ic: SVG + '<path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>' }
+  ];
+  var MOVE = SVG + '<path d="M4 7h11M4 12h16M4 17h7"/></svg>';
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function read(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } }
+  function write(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+  function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+  function vals(m){ return Object.keys(m).map(function(k){ return m[k]; }); }
+
+  // ---- state ----
+  // Everything is a map of small records, each stamped with u = when it last changed.
+  // Two phones can then be merged record by record (newest wins) without losing ticks.
+  //   recipes: id  -> { id, name, lines[], scale, on, c, u, del }
+  //   extras:  id  -> { id, text, c, u, del }
+  //   marks:   key -> { s: "done" | "skip" | "", have: {source: amount}, u }
+  //   aisles:  key -> { a, u }
+  var MAPS = ["recipes", "extras", "marks", "aisles"];
+  function normalize(x){
+    var out = { v: 1 }, old = Date.now() - 60 * 86400000;
+    x = x && typeof x === "object" ? x : {};
+    MAPS.forEach(function(m){
+      var src = x[m] && typeof x[m] === "object" ? x[m] : {}, dst = out[m] = Object.create(null);
+      Object.keys(src).forEach(function(k){
+        var r = src[k];
+        if(!r || typeof r !== "object") return;
+        var u = Number(r.u) || 0;
+        if((m === "recipes" || m === "extras") && r.del){
+          if(u > old) dst[k] = { id: k, del: true, u: u };
+        } else if(m === "recipes"){
+          dst[k] = { id: k, name: String(r.name || ""), lines: (Array.isArray(r.lines) ? r.lines : []).map(String),
+            scale: SCALES.indexOf(r.scale) >= 0 ? r.scale : 1, on: !!r.on, c: Number(r.c) || 0, u: u };
+        } else if(m === "extras"){
+          dst[k] = { id: k, text: String(r.text || ""), c: Number(r.c) || 0, u: u };
+        } else if(m === "marks"){
+          var s = r.s === "done" || r.s === "skip" ? r.s : "";
+          if(s || u > old) dst[k] = { s: s, have: s && r.have && typeof r.have === "object" ? r.have : {}, u: u };
+        } else if(GRO.AISLES.some(function(a){ return a.k === r.a; })){
+          dst[k] = { a: r.a, u: u };
+        }
+      });
+    });
+    return out;
+  }
+  function canon(v){
+    if(Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
+    if(v && typeof v === "object") return "{" + Object.keys(v).sort().map(function(k){ return JSON.stringify(k) + ":" + canon(v[k]); }).join(",") + "}";
+    return JSON.stringify(v);
+  }
+  function merge(a, b){
+    var out = { v: 1 };
+    MAPS.forEach(function(m){
+      var dst = out[m] = Object.create(null);
+      Object.keys(a[m]).forEach(function(k){ dst[k] = a[m][k]; });
+      Object.keys(b[m]).forEach(function(k){
+        var x = dst[k], y = b[m][k];
+        if(!x || y.u > x.u || (y.u === x.u && canon(y) > canon(x))) dst[k] = y;
+      });
+    });
+    return out;
+  }
+
+  var STATE = normalize(read(STORE_KEY));
+  var UI = read(UI_KEY) || {};
+  var view = TABS.some(function(t){ return t.v === UI.view; }) ? UI.view : "recipes";
+  var leftOnly = !!UI.leftOnly;
+  var openId = null, editor = null, quick = "", recMsg = "", shareMsg = "", codeDraft = "", saveOk = true;
+
+  function saveUI(){ write(UI_KEY, { view: view, leftOnly: leftOnly }); }
+  function changed(){ saveOk = write(STORE_KEY, STATE); SYNC.schedule(); render(); }
+  function stamp(r){ r.u = Math.max(Date.now(), (r.u || 0) + 1); return r; }
+  function live(m){ return vals(STATE[m]).filter(function(r){ return !r.del; }).sort(function(a, b){ return a.c - b.c || (a.id < b.id ? -1 : 1); }); }
+
+  // ---- the shopping list is worked out from the recipes that are switched on ----
+  function buildList(){
+    var by = Object.create(null), order = [];
+    function add(line, srcId, label, scale){
+      GRO.parseLine(line).forEach(function(p){
+        if(srcId !== "x" && GRO.isWater(p.key)) return;
+        var it = by[p.key];
+        if(!it){ it = by[p.key] = { key: p.key, names: [], parts: [], src: [], amt: Object.create(null), extras: [] }; order.push(it); }
+        var part = { q: p.q === null ? null : p.q * scale, u: p.u, note: p.note };
+        if(it.names.indexOf(p.name) < 0) it.names.push(p.name);
+        it.parts.push(part);
+        it.amt[srcId] = (it.amt[srcId] || 0) + GRO.base(part);
+        var s = it.src.filter(function(x){ return x.id === srcId; })[0];
+        if(!s){ s = { id: srcId, label: label, parts: [] }; it.src.push(s); }
+        s.parts.push(part);
+      });
+    }
+    live("recipes").forEach(function(r){ if(r.on) r.lines.forEach(function(l){ add(l, r.id, r.name, r.scale); }); });
+    live("extras").forEach(function(x){
+      add(x.text, "x", "Added", 1);
+      GRO.parseLine(x.text).forEach(function(p){ by[p.key].extras.push(x.id); });
+    });
+    order.forEach(function(it){
+      it.name = cap(it.names.length > 1 ? it.names.filter(function(n){ return n.toLowerCase().indexOf(it.key) === 0; })[0] || it.key : it.names[0]);
+      it.total = GRO.total(it.parts);
+      it.aisle = STATE.aisles[it.key] ? STATE.aisles[it.key].a : GRO.aisleFor(it.key, it.parts.map(function(p){ return p.u; }));
+      // A tick only counts for what it covered: add another recipe that needs more and it comes back.
+      var m = STATE.marks[it.key];
+      it.mark = m && m.s && Object.keys(it.amt).every(function(k){ return k in m.have && it.amt[k] <= m.have[k] + 0.01; }) ? m.s : "";
+    });
+    return order;
+  }
+  function setMark(it, s){
+    var have = {}, old = STATE.marks[it.key];
+    if(s) Object.keys(it.amt).forEach(function(k){ have[k] = it.amt[k]; });
+    STATE.marks[it.key] = stamp({ s: s, have: have, u: old ? old.u : 0 });
+  }
+  /* Loading a recipe that's already saved (same name) updates it rather than adding a copy. */
+  function loadMany(list){
+    var byName = Object.create(null), added = 0, updated = 0, now = Date.now();
+    live("recipes").forEach(function(r){ byName[r.name.toLowerCase()] = r; });
+    list.forEach(function(x, i){
+      var old = byName[x.name.toLowerCase()];
+      if(old){ if(canon(old.lines) !== canon(x.lines)){ old.lines = x.lines; stamp(old); updated++; } return; }
+      var id = uid("r") + i;
+      byName[x.name.toLowerCase()] = STATE.recipes[id] = stamp({ id: id, name: x.name, lines: x.lines, scale: 1, on: false, c: now + i, u: 0 });
+      added++;
+    });
+    recMsg = list.length ? (added + " recipe" + (added === 1 ? "" : "s") + " added" + (updated ? ", " + updated + " updated" : "") + ".") : "No recipes found. Each one should start with a line like “# Chicken tacos”.";
+  }
+  function findItem(key){ return buildList().filter(function(x){ return x.key === key; })[0]; }
+
+  // ---- views ----
+  function itemRow(it){
+    var sub = it.src.length === 1 && it.src[0].id === "x" ? "" : it.src.map(function(s){
+      var t = it.src.length > 1 ? GRO.total(s.parts) : "";
+      return esc(s.label) + (t ? " " + esc(t) : "");
+    }).join(" · ");
+    var done = it.mark === "done";
+    return '<li class="item' + (done ? " done" : "") + '">' +
+      '<label class="tick"><input type="checkbox" data-act="tick" data-key="' + esc(it.key) + '"' + (done ? " checked" : "") + '><span class="box" aria-hidden="true"></span>' +
+      '<span class="item-text"><span class="nm">' + esc(it.name) + '</span>' + (it.total ? ' <span class="amt">' + esc(it.total) + '</span>' : '') +
+      (sub ? '<span class="item-cat">' + sub + '</span>' : '') + '</span></label>' +
+      '<span class="iconbtn" title="Move to another section">' + MOVE + '<select data-act="aisle" data-key="' + esc(it.key) + '" aria-label="Section for ' + esc(it.name) + '">' +
+        GRO.AISLES.map(function(a){ return '<option value="' + a.k + '"' + (a.k === it.aisle ? " selected" : "") + '>' + esc(a.e) + '</option>'; }).join("") + '</select></span>' +
+      '<button class="iconbtn" type="button" data-act="drop" data-key="' + esc(it.key) + '" aria-label="Take ' + esc(it.name) + ' off the list" title="Take off the list">✕</button></li>';
+  }
+  function listView(items){
+    var shown = items.filter(function(i){ return i.mark !== "skip"; }), skipped = items.length - shown.length;
+    var left = shown.filter(function(i){ return !i.mark; }).length;
+    var out = '<form class="addform" data-act="quick"><input class="in" id="quick" value="' + esc(quick) + '" placeholder="Add an item, e.g. 2 lb apples" aria-label="Add an item" autocomplete="off" enterkeyhint="done"><button class="btn btn-primary" type="submit">Add</button></form>';
+    if(!shown.length) out += '<p class="empty"><b>Nothing to buy yet</b>Tick the recipes you’re cooking and their ingredients show up here.</p><div class="actions"><button class="btn btn-primary" type="button" data-act="view" data-v="recipes">Choose recipes</button></div>';
+    else {
+      out += '<div class="seg"><button type="button" data-act="left" data-v="" aria-pressed="' + !leftOnly + '">Everything (' + shown.length + ')</button><button type="button" data-act="left" data-v="1" aria-pressed="' + leftOnly + '">Left to buy (' + left + ')</button></div>';
+      out += '<ul class="cats">' + GRO.AISLES.map(function(a){
+        var all = shown.filter(function(i){ return i.aisle === a.k; });
+        var vis = leftOnly ? all.filter(function(i){ return !i.mark; }) : all;
+        if(!vis.length) return "";
+        return '<li class="cat"><div class="cat-head"><div class="cat-titles"><div class="cat-jp" aria-hidden="true">' + a.jp + '</div><h2 class="cat-name">' + esc(a.e) + '</h2></div>' +
+          '<span class="cat-count">' + all.filter(function(i){ return i.mark; }).length + '/' + all.length + '</span></div><ul class="items">' + vis.map(itemRow).join("") + '</ul></li>';
+      }).join("") + '</ul>';
+      if(leftOnly && !left) out += '<p class="empty"><b>That’s everything</b>Nothing left to buy.</p>';
+    }
+    var acts = "";
+    if(skipped) acts += '<button class="btn" type="button" data-act="unskip">Put back ' + skipped + ' removed item' + (skipped > 1 ? "s" : "") + '</button>';
+    if(items.length) acts += '<button class="btn btn-ghost" type="button" data-act="new-list">Start a new list</button>';
+    return out + (acts ? '<div class="actions">' + acts + '</div>' : "");
+  }
+
+  function editorView(){
+    return '<form class="panel" data-act="save-recipe">' +
+      '<label class="lbl" for="ed-name">Recipe name</label><input class="in" id="ed-name" value="' + esc(editor.name) + '" placeholder="e.g. Chicken tacos" autocomplete="off">' +
+      '<label class="lbl" for="ed-text">Ingredients</label><textarea class="in" id="ed-text" rows="9" placeholder="1 lb chicken thighs&#10;2 limes&#10;1/2 cup sour cream">' + esc(editor.text) + '</textarea>' +
+      '<p class="hint" style="margin-top:8px">One per line, or paste the whole recipe and only the ingredients are kept.</p>' +
+      (editor.msg ? '<p class="msg" role="alert">' + esc(editor.msg) + '</p>' : '') +
+      '<div class="actions"><button class="btn btn-primary" type="submit">' + (editor.id ? "Save changes" : "Save recipe") + '</button><button class="btn btn-ghost" type="button" data-act="cancel-edit">Cancel</button></div></form>';
+  }
+  function recipesView(items){
+    var rs = live("recipes").sort(function(a, b){ return a.name.localeCompare(b.name, undefined, { sensitivity: "base" }); }), on = rs.filter(function(r){ return r.on; }).length;
+    var out = "";
+    if(editor && !editor.id) out = editorView();
+    else out = '<div class="actions"><button class="btn btn-add" type="button" data-act="add-recipe">＋ Add a recipe</button><label class="btn filebtn">Load from a file<input type="file" accept=".txt,text/plain" data-act="rec-file"></label>' +
+      (on ? '<button class="btn btn-primary" type="button" data-act="view" data-v="list">See shopping list (' + items.filter(function(i){ return i.mark !== "skip"; }).length + ')</button>' : '') + '</div>' + (recMsg ? '<p class="hint" role="status">' + esc(recMsg) + '</p>' : '');
+    if(!rs.length) return out + (editor ? "" : '<p class="empty"><b>No recipes saved yet</b>Copy the ingredients from any recipe and paste them in. Saved recipes stay here for next time.</p>');
+    return out + '<p class="hint" style="margin-top:14px">Tick the recipes you’re shopping for.</p><ul class="cats" style="margin-top:8px">' + rs.map(function(r){
+      if(editor && editor.id === r.id) return '<li>' + editorView() + '</li>';
+      var open = openId === r.id, si = SCALES.indexOf(r.scale), id = esc(r.id);
+      return '<li class="cat rec"><div class="cat-head">' +
+        '<label class="tick"><input type="checkbox" data-act="rec-on" data-id="' + id + '"' + (r.on ? " checked" : "") + ' aria-label="Put ' + esc(r.name) + ' on the shopping list"><span class="box" aria-hidden="true"></span></label>' +
+        '<button class="rec-open" type="button" data-act="rec-open" data-id="' + id + '" aria-expanded="' + open + '"><span class="cat-name">' + esc(r.name) + '</span><span class="rec-sub">' + r.lines.length + ' ingredient' + (r.lines.length === 1 ? "" : "s") + ' ' + (open ? "▴" : "▾") + '</span></button>' +
+        (r.on ? '<span class="scale"><button type="button" data-act="scale" data-d="-1" data-id="' + id + '" aria-label="Make less"' + (si === 0 ? " disabled" : "") + '>−</button><span>×' + GRO.fmt(r.scale) + '</span><button type="button" data-act="scale" data-d="1" data-id="' + id + '" aria-label="Make more"' + (si === SCALES.length - 1 ? " disabled" : "") + '>+</button></span>' : '') +
+        '</div>' +
+        (open ? '<ul class="lines">' + r.lines.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join("") + '</ul><div class="actions"><button class="btn" type="button" data-act="edit-recipe" data-id="' + id + '">Edit</button><button class="btn btn-ghost" type="button" data-act="del-recipe" data-id="' + id + '">Delete</button></div>' : '') +
+        '</li>';
+    }).join("") + '</ul>';
+  }
+  function shareView(){
+    var out = "";
+    if(SYNC_BASE){
+      out += SYNC.on()
+        ? '<div class="panel"><span class="lbl">Sharing is on</span><p class="hint">Enter <b>' + esc(SYNC.cfg.code) + '</b> on another phone to open this same list. Anyone with the code can see and change it.</p><div class="actions"><button class="btn" type="button" data-act="sync-off">Stop on this phone</button></div></div>'
+        : '<form class="panel" data-act="sync-on"><label class="lbl" for="sy-code">Share one list between phones</label><p class="hint">Make up a code and enter the same one on each phone. The code is the only lock, so pick something hard to guess.</p><div class="addform"><input class="in" id="sy-code" value="' + esc(codeDraft) + '" placeholder="Your code" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn btn-primary" type="submit">Connect</button></div>' + (shareMsg ? '<p class="msg" role="alert">' + esc(shareMsg) + '</p>' : '') + '</form>';
+    }
+    return out + '<div class="panel"><span class="lbl">Send the list as text</span><p class="hint">Copies what’s left to buy, ready to paste into a message.</p><div class="actions"><button class="btn" type="button" data-act="copy">Copy list</button><span class="hint" id="copy-msg" style="margin:0" role="status"></span></div></div>';
+  }
+  function listText(){
+    var items = buildList().filter(function(i){ return !i.mark; });
+    return GRO.AISLES.map(function(a){
+      var r = items.filter(function(i){ return i.aisle === a.k; });
+      return r.length ? a.e.toUpperCase() + "\n" + r.map(function(i){ return "- " + i.name + (i.total ? ", " + i.total : ""); }).join("\n") : "";
+    }).filter(Boolean).join("\n\n");
+  }
+
+  function statusNow(){
+    if(!saveOk) return ["bad", "Couldn’t save on this device"];
+    return SYNC.on() ? SYNC.st : ["ok", "Saved on this device"];
+  }
+  function paintStatus(){
+    var el = document.getElementById("status"), s = statusNow();
+    if(el){ el.setAttribute("data-s", s[0]); el.lastChild.textContent = s[1]; }
+  }
+  function render(focusId){
+    var items = buildList(), shown = items.filter(function(i){ return i.mark !== "skip"; });
+    var done = shown.filter(function(i){ return i.mark; }).length, s = statusNow();
+    document.getElementById("root").innerHTML =
+      '<header class="top"><div class="wrap"><div class="eyebrow" aria-hidden="true">買い物リスト</div><h1>Groceries</h1>' +
+      '<div class="prog"><div class="prog-bar"><div class="prog-fill" style="width:' + (shown.length ? Math.round(done / shown.length * 100) : 0) + '%"></div></div>' +
+      '<div class="prog-row"><span>' + done + ' in the cart · ' + (shown.length - done) + ' left</span><span class="status" id="status" data-s="' + s[0] + '"><i class="dot" aria-hidden="true"></i><span>' + esc(s[1]) + '</span></span></div></div>' +
+      '<nav class="viewtoggle">' + TABS.map(function(t){
+        return '<button class="vt' + (t.v === view ? " on" : "") + '" type="button" data-act="view" data-v="' + t.v + '"' + (t.v === view ? ' aria-current="page"' : '') + '><span class="ic">' + t.ic + '</span><span class="k" aria-hidden="true">' + t.k + '</span><span class="e">' + t.e + '</span></button>';
+      }).join("") + '</nav></div></header><main class="wrap">' +
+      (view === "recipes" ? recipesView(items) : view === "share" ? shareView() : listView(items)) + '</main>';
+    var f = focusId && document.getElementById(focusId);
+    if(f) f.focus();
+  }
+  /* A change from another phone must not close the keyboard mid-word; a later poll or tap catches up. */
+  var stale = false;
+  function typing(){ var a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox"; }
+  function softRender(){ stale = typing(); if(stale) paintStatus(); else render(); }
+
+  // ---- events ----
+  document.addEventListener("click", function(e){
+    var t = e.target.closest ? e.target.closest("button[data-act]") : null;
+    if(!t) return;
+    var act = t.getAttribute("data-act"), r = STATE.recipes[t.getAttribute("data-id")];
+    if(act === "view"){
+      view = t.getAttribute("data-v"); shareMsg = ""; recMsg = ""; saveUI(); render(); window.scrollTo(0, 0);
+    } else if(act === "left"){
+      leftOnly = !!t.getAttribute("data-v"); saveUI(); render();
+    } else if(act === "drop"){
+      var it = findItem(t.getAttribute("data-key")); if(!it) return;
+      it.extras.forEach(function(id){ STATE.extras[id] = stamp({ id: id, del: true, u: STATE.extras[id].u }); });
+      if(it.src.some(function(s){ return s.id !== "x"; })) setMark(it, "skip");
+      changed();
+    } else if(act === "unskip"){
+      buildList().forEach(function(i){ if(i.mark === "skip") setMark(i, ""); });
+      changed();
+    } else if(act === "new-list"){
+      if(!window.confirm("Start a new list?\n\nThis clears the list and unticks every recipe. Your saved recipes stay.")) return;
+      vals(STATE.recipes).forEach(function(x){ if(x.on){ x.on = false; x.scale = 1; stamp(x); } });
+      live("extras").forEach(function(x){ STATE.extras[x.id] = stamp({ id: x.id, del: true, u: x.u }); });
+      Object.keys(STATE.marks).forEach(function(k){ if(STATE.marks[k].s) STATE.marks[k] = stamp({ s: "", have: {}, u: STATE.marks[k].u }); });
+      leftOnly = false; view = "recipes"; saveUI(); changed(); window.scrollTo(0, 0);
+    } else if(act === "add-recipe"){
+      editor = { id: "", name: "", text: "", msg: "" }; render("ed-name");
+    } else if(act === "edit-recipe" && r){
+      editor = { id: r.id, name: r.name, text: r.lines.join("\n"), msg: "" }; render();
+    } else if(act === "cancel-edit"){
+      editor = null; render();
+    } else if(act === "del-recipe" && r){
+      if(!window.confirm('Delete "' + r.name + '"?')) return;
+      STATE.recipes[r.id] = stamp({ id: r.id, del: true, u: r.u }); changed();
+    } else if(act === "rec-open" && r){
+      openId = openId === r.id ? null : r.id; render();
+    } else if(act === "scale" && r){
+      r.scale = SCALES[Math.max(0, Math.min(SCALES.length - 1, SCALES.indexOf(r.scale) + Number(t.getAttribute("data-d"))))];
+      stamp(r); changed();
+    } else if(act === "sync-off"){
+      if(!window.confirm("Stop sharing on this phone?\n\nThe list stays here, but changes no longer reach your other phones.")) return;
+      SYNC.stop(); render();
+    } else if(act === "copy"){
+      var text = listText(), say = function(m){ var el = document.getElementById("copy-msg"); if(el) el.textContent = m; };
+      if(!text) say("Nothing left to buy.");
+      else if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ say("Copied."); }, function(){ say("Your browser blocked copying."); });
+      else say("Copying isn’t available in this browser.");
+    }
+  });
+
+  document.addEventListener("change", function(e){
+    var el = e.target, act = el.getAttribute && el.getAttribute("data-act");
+    if(act === "tick"){
+      var it = findItem(el.getAttribute("data-key")); if(!it){ render(); return; }
+      setMark(it, el.checked ? "done" : ""); changed();
+    } else if(act === "aisle"){
+      var k = el.getAttribute("data-key"), old = STATE.aisles[k];
+      STATE.aisles[k] = stamp({ a: el.value, u: old ? old.u : 0 }); changed();
+    } else if(act === "rec-file"){
+      var file = el.files && el.files[0]; if(!file) return;
+      var rd = new FileReader();
+      rd.onload = function(){ loadMany(GRO.readMany(rd.result)); changed(); };
+      rd.onerror = function(){ recMsg = "Couldn’t read that file."; render(); };
+      rd.readAsText(file);
+    } else if(act === "rec-on"){
+      var r = STATE.recipes[el.getAttribute("data-id")]; if(!r || r.del){ render(); return; }
+      r.on = el.checked; if(!r.on) r.scale = 1;
+      stamp(r); changed();
+    }
+  });
+
+  document.addEventListener("input", function(e){
+    var el = e.target;
+    if(el.id === "quick") quick = el.value;
+    else if(el.id === "sy-code") codeDraft = el.value;
+    else if(editor && el.id === "ed-name") editor.name = el.value;
+    else if(editor && el.id === "ed-text") editor.text = el.value;
+  });
+
+  document.addEventListener("submit", function(e){
+    var act = e.target.getAttribute("data-act");
+    e.preventDefault();
+    if(act === "quick"){
+      var v = quick.trim(); if(!v) return;
+      var x = { id: uid("x"), text: v, c: Date.now(), u: 0 };
+      STATE.extras[x.id] = stamp(x);
+      // Asking for it again means it's wanted, even if it was ticked or removed before.
+      GRO.parseLine(v).forEach(function(p){ var m = STATE.marks[p.key]; if(m && m.s) STATE.marks[p.key] = stamp({ s: "", have: {}, u: m.u }); });
+      quick = ""; changed();
+      var q = document.getElementById("quick"); if(q) q.focus();
+    } else if(act === "save-recipe" && editor && !editor.id && GRO.readMany(editor.text).length > 1){
+      loadMany(GRO.readMany(editor.text)); editor = null; changed();
+    } else if(act === "save-recipe" && editor){
+      var got = GRO.readRecipe(editor.text), name = editor.name.trim() || got.title;
+      editor.msg = !got.lines.length
+        ? (/https?:\/\//i.test(editor.text) ? "A link on its own can’t be read. Open the recipe, copy its ingredients and paste them here." : "Add at least one ingredient.")
+        : !name ? "Give the recipe a name." : "";
+      if(editor.msg){ render(); return; }
+      var prev = editor.id && STATE.recipes[editor.id];
+      if(prev && prev.del) prev = null;
+      var id = prev ? prev.id : uid("r");
+      STATE.recipes[id] = stamp({ id: id, name: name, lines: got.lines, scale: prev ? prev.scale : 1, on: prev ? prev.on : true, c: prev ? prev.c : Date.now(), u: prev ? prev.u : 0 });
+      openId = id; editor = null; changed();
+    } else if(act === "sync-on"){
+      var code = SYNC.norm(codeDraft);
+      if(code.length < 6){ shareMsg = "Use at least 6 letters or numbers."; render("sy-code"); return; }
+      shareMsg = ""; codeDraft = ""; SYNC.start(code); render();
+    }
+  });
+
+  // ---- sharing between phones ----
+  // Each round: fetch the server copy, merge it with ours, and send the result back if it
+  // differs. If two phones write at the same moment, the next round repairs it.
+  var SYNC = {
+    cfg: null, timer: null, poll: null, busy: false, again: false, st: ["busy", "Connecting…"],
+    norm: function(s){ return String(s || "").trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9_-]/g, "").slice(0, 56); },
+    on: function(){ return !!(SYNC_BASE && this.cfg && this.cfg.code); },
+    set: function(s, t){ this.st = [s, t]; paintStatus(); },
+    start: function(code){ this.cfg = { code: code }; write(SYNC_KEY, this.cfg); this.run(); this.beat(); },
+    stop: function(){ this.cfg = null; try { localStorage.removeItem(SYNC_KEY); } catch(e){} clearTimeout(this.timer); clearInterval(this.poll); this.st = ["busy", "Connecting…"]; },
+    beat: function(){ var self = this; clearInterval(this.poll); this.poll = setInterval(function(){ if(document.visibilityState === "visible") self.run(); }, 8000); },
+    schedule: function(){
+      if(!this.on()) return;
+      var self = this; clearTimeout(this.timer);
+      this.set("busy", "Saving…");
+      this.timer = setTimeout(function(){ self.run(); }, 900);
+    },
+    run: function(){
+      if(!this.on()) return;
+      if(this.busy){ this.again = true; return; }
+      clearTimeout(this.timer);
+      this.busy = true; this.again = false;
+      var self = this, code = this.cfg.code, trip = "gro-" + code, url = SYNC_BASE + "/api/state";
+      function same(){ return self.cfg && self.cfg.code === code; }
+      fetch(url + "?trip=" + encodeURIComponent(trip) + "&person=list", { cache: "no-store" }).then(function(r){
+        if(!r.ok) throw new Error("sync " + r.status);
+        return r.json();
+      }).then(function(j){
+        if(!same()) return;
+        var srv = normalize(j.state), both = merge(STATE, srv);
+        if(canon(both) !== canon(STATE)){ STATE = both; saveOk = write(STORE_KEY, STATE); softRender(); }
+        if(j.state && canon(both) === canon(srv)) return;
+        return fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ trip: trip, person: "list", state: both, updated: Math.max(Date.now(), (Number(j.updated) || 0) + 1) })
+        }).then(function(r){
+          if(r.status === 409){ self.again = true; return; }
+          if(!r.ok) throw new Error("sync " + r.status);
+        });
+      }).then(function(){
+        self.busy = false;
+        if(!self.on()) return;
+        if(self.again || !same()){ self.schedule(); return; }
+        self.set("ok", "Shared and up to date");
+        if(stale) softRender();
+      }).catch(function(){
+        self.busy = false;
+        if(self.on()) self.set("bad", "Offline, will retry");
+      });
+    }
+  };
+  function wake(){ if(document.visibilityState === "visible") SYNC.run(); }
+  document.addEventListener("visibilitychange", wake);
+  window.addEventListener("online", wake);
+
+  var saved = read(SYNC_KEY);
+  if(saved && saved.code) SYNC.cfg = { code: SYNC.norm(saved.code) };
+  render();
+  if(SYNC.on()){ SYNC.run(); SYNC.beat(); }
+})();
+</script>
+</body>
+</html>
